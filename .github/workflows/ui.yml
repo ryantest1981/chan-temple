@@ -24,17 +24,18 @@ jobs:
         run: |
           npm ci
           npm ci --prefix server
-      - name: Start gateway
-        shell: pwsh
-        run: pwsh -NoProfile -File tests/ci-start-server.ps1
-      - name: Functional + pagoda + panel
-        timeout-minutes: 20
+      - name: Functional smoke
+        timeout-minutes: 10
         env: { CHROME_PATH: '${{ steps.chrome.outputs.chrome-path }}' }
-        run: node tests/run-smoke.mjs
-      - name: Stop gateway
-        if: always()
-        shell: pwsh
-        run: pwsh -NoProfile -File tests/ci-stop-server.ps1
+        run: pwsh -NoProfile -File tests/ci-run-test.ps1 -Test functional-smoke.mjs
+      - name: Pagoda smoke
+        timeout-minutes: 6
+        env: { CHROME_PATH: '${{ steps.chrome.outputs.chrome-path }}' }
+        run: pwsh -NoProfile -File tests/ci-run-test.ps1 -Test pagoda-smoke.mjs
+      - name: Panel layout matrix
+        timeout-minutes: 8
+        env: { CHROME_PATH: '${{ steps.chrome.outputs.chrome-path }}' }
+        run: pwsh -NoProfile -File tests/ci-run-test.ps1 -Test panel-layout-matrix.mjs
 
   device:
     # CI 软件渲染下偶发 socket timeout；24/24 布局结果仍上传，不阻断发布
