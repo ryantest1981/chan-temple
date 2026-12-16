@@ -27,18 +27,10 @@ jobs:
       - name: Start gateway
         shell: pwsh
         run: pwsh -NoProfile -File tests/ci-start-server.ps1
-      - name: Functional smoke
-        timeout-minutes: 8
+      - name: Functional + pagoda + panel
+        timeout-minutes: 20
         env: { CHROME_PATH: '${{ steps.chrome.outputs.chrome-path }}' }
-        run: node tests/functional-smoke.mjs
-      - name: Pagoda smoke
-        timeout-minutes: 5
-        env: { CHROME_PATH: '${{ steps.chrome.outputs.chrome-path }}' }
-        run: node tests/pagoda-smoke.mjs
-      - name: Panel layout matrix
-        timeout-minutes: 6
-        env: { CHROME_PATH: '${{ steps.chrome.outputs.chrome-path }}' }
-        run: node tests/panel-layout-matrix.mjs
+        run: node tests/run-smoke.mjs
       - name: Stop gateway
         if: always()
         shell: pwsh
