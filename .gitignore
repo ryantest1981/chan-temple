@@ -14,3 +14,4 @@ tests/screenshots/*.jpg
 tests/screenshots/*.png
 tests/screenshots/baseline/debug-*.png
 
+dist-pages/
