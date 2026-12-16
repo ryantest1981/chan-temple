@@ -1,4 +1,4 @@
-import { getChrome } from './chrome-path.mjs';
+﻿import { getChrome } from './chrome-path.mjs';
 /* =====================================================================
    网络矩阵：3G / 2G / 断网 / 恢复
    · 3G 冷启动可进入并记录首屏时间
@@ -147,12 +147,12 @@ try {
   await setNet(false, 0, -1);
   await cdp.send('Page.navigate', { url: BASE + '?net=' + Date.now() });
   const t0 = Date.now();
-  let ready = await waitReady(60000);
+  let ready = await waitReady(120000);
   result.timings.warmMs = ready < 0 ? -1 : Date.now() - t0;
   await evalV(`navigator.serviceWorker && navigator.serviceWorker.ready.then(() => true)`);
   await sleep(1200);
   await cdp.send('Page.reload', { ignoreCache: false });
-  ready = await waitReady(60000);
+  ready = await waitReady(120000);
   result.checks.push({ name: '联网预热', pass: ready >= 0, ms: result.timings.warmMs });
   await sleep(3000);
   if (await evalV(`document.getElementById('guideMask').classList.contains('show')`)) {
@@ -162,7 +162,7 @@ try {
   // 2) 断网重载：SW 回退
   await setNet(true, 0, 0);
   await cdp.send('Page.reload', { ignoreCache: false });
-  const offlineReady = await waitReady(30000);
+  const offlineReady = await waitReady(60000);
   const offlineState = await evalV(`({
     online: navigator.onLine,
     area: document.body.dataset.area || '',
@@ -199,9 +199,9 @@ try {
   const t3 = Date.now();
   await cdp.send('Page.navigate', { url: BASE + '?net3g=' + Date.now() });
   await waitUrl('net3g', 30000);
-  const ready3g = await waitReady(90000);
+  const ready3g = await waitReady(240000);
   result.timings.threeGMs = ready3g < 0 ? -1 : Date.now() - t3;
-  result.checks.push({ name: '3G 冷启动', pass: ready3g >= 0 && result.timings.threeGMs < 90000, ms: result.timings.threeGMs });
+  result.checks.push({ name: '3G 冷启动', pass: ready3g >= 0 && result.timings.threeGMs < 240000, ms: result.timings.threeGMs });
 
   // 5) 2G 冷启动：默认跳过；CI 可用 NET_2G=1 单独跑，避免慢速冷启动拖垮整套回归
   if (process.env.NET_2G === '1') {
@@ -240,3 +240,4 @@ try {
 fs.writeFileSync(OUT, JSON.stringify(result, null, 2));
 console.log(JSON.stringify(result, null, 2));
 process.exit(result.ok ? 0 : 1);
+

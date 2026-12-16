@@ -1,4 +1,4 @@
-import { getChrome } from './chrome-path.mjs';
+﻿import { getChrome } from './chrome-path.mjs';
 /* 视觉基线截图：390×844 手机视口，关键场景与面板 */
 import { spawn } from 'node:child_process';
 import crypto from 'node:crypto';
@@ -30,7 +30,7 @@ class CDP {
     this.ws.send(JSON.stringify({ id, method, params }));
     return new Promise((resolve, reject) => {
       this.pending.set(id, { resolve, reject });
-      setTimeout(() => { if (this.pending.delete(id)) reject(new Error('timeout ' + method)); }, 30000);
+      setTimeout(() => { if (this.pending.delete(id)) reject(new Error('timeout ' + method)); }, 120000);
     });
   }
 }
@@ -73,7 +73,7 @@ try {
     return !!(chip && chip.textContent && chip.textContent !== '-- FPS' && (!splash || splash.classList.contains('hide') || splash.parentNode === null) && window.__moreReady === true);
   })()`;
   let ready = false;
-  for (let i = 0; i < 140; i++) {
+  for (let i = 0; i < 400; i++) {
     await sleep(250);
     try { if (await evalV(READY)) { ready = true; break; } } catch (_) { }
   }
@@ -165,3 +165,4 @@ try {
 } finally {
   try { proc.kill(); } catch (_) { }
 }
+
