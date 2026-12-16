@@ -26,13 +26,7 @@ jobs:
           npm ci --prefix server
       - name: Start gateway
         shell: pwsh
-        run: |
-          $p = Start-Process node -ArgumentList 'server/index.mjs' -PassThru -WindowStyle Hidden
-          $p.Id | Out-File -FilePath server.pid -Encoding ascii
-          for ($i = 0; $i -lt 60; $i++) {
-            try { if ((Invoke-WebRequest -UseBasicParsing -Uri $env:TEST_URL + 'health' -TimeoutSec 2).StatusCode -eq 200) { exit 0 } } catch { Start-Sleep -Seconds 1 }
-          }
-          throw 'gateway not ready'
+        run: pwsh -NoProfile -File tests/ci-start-server.ps1
       - name: Functional smoke
         timeout-minutes: 8
         env: { CHROME_PATH: '${{ steps.chrome.outputs.chrome-path }}' }
@@ -48,8 +42,7 @@ jobs:
       - name: Stop gateway
         if: always()
         shell: pwsh
-        run: |
-          if (Test-Path server.pid) { Stop-Process -Id (Get-Content server.pid) -Force -ErrorAction SilentlyContinue }
+        run: pwsh -NoProfile -File tests/ci-stop-server.ps1
 
   device:
     runs-on: windows-latest
@@ -70,13 +63,7 @@ jobs:
           npm ci --prefix server
       - name: Start gateway
         shell: pwsh
-        run: |
-          $p = Start-Process node -ArgumentList 'server/index.mjs' -PassThru -WindowStyle Hidden
-          $p.Id | Out-File -FilePath server.pid -Encoding ascii
-          for ($i = 0; $i -lt 60; $i++) {
-            try { if ((Invoke-WebRequest -UseBasicParsing -Uri $env:TEST_URL + 'health' -TimeoutSec 2).StatusCode -eq 200) { exit 0 } } catch { Start-Sleep -Seconds 1 }
-          }
-          throw 'gateway not ready'
+        run: pwsh -NoProfile -File tests/ci-start-server.ps1
       - name: Device/language matrix
         timeout-minutes: 12
         env: { CHROME_PATH: '${{ steps.chrome.outputs.chrome-path }}' }
@@ -84,8 +71,7 @@ jobs:
       - name: Stop gateway
         if: always()
         shell: pwsh
-        run: |
-          if (Test-Path server.pid) { Stop-Process -Id (Get-Content server.pid) -Force -ErrorAction SilentlyContinue }
+        run: pwsh -NoProfile -File tests/ci-stop-server.ps1
 
   network:
     runs-on: windows-latest
@@ -106,13 +92,7 @@ jobs:
           npm ci --prefix server
       - name: Start gateway
         shell: pwsh
-        run: |
-          $p = Start-Process node -ArgumentList 'server/index.mjs' -PassThru -WindowStyle Hidden
-          $p.Id | Out-File -FilePath server.pid -Encoding ascii
-          for ($i = 0; $i -lt 60; $i++) {
-            try { if ((Invoke-WebRequest -UseBasicParsing -Uri $env:TEST_URL + 'health' -TimeoutSec 2).StatusCode -eq 200) { exit 0 } } catch { Start-Sleep -Seconds 1 }
-          }
-          throw 'gateway not ready'
+        run: pwsh -NoProfile -File tests/ci-start-server.ps1
       - name: Network matrix (3G/offline)
         timeout-minutes: 6
         env: { CHROME_PATH: '${{ steps.chrome.outputs.chrome-path }}' }
@@ -126,8 +106,7 @@ jobs:
       - name: Stop gateway
         if: always()
         shell: pwsh
-        run: |
-          if (Test-Path server.pid) { Stop-Process -Id (Get-Content server.pid) -Force -ErrorAction SilentlyContinue }
+        run: pwsh -NoProfile -File tests/ci-stop-server.ps1
 
   visual:
     runs-on: windows-latest
@@ -148,13 +127,7 @@ jobs:
           npm ci --prefix server
       - name: Start gateway
         shell: pwsh
-        run: |
-          $p = Start-Process node -ArgumentList 'server/index.mjs' -PassThru -WindowStyle Hidden
-          $p.Id | Out-File -FilePath server.pid -Encoding ascii
-          for ($i = 0; $i -lt 60; $i++) {
-            try { if ((Invoke-WebRequest -UseBasicParsing -Uri $env:TEST_URL + 'health' -TimeoutSec 2).StatusCode -eq 200) { exit 0 } } catch { Start-Sleep -Seconds 1 }
-          }
-          throw 'gateway not ready'
+        run: pwsh -NoProfile -File tests/ci-start-server.ps1
       - name: Capture current screenshots
         timeout-minutes: 6
         env: { CHROME_PATH: '${{ steps.chrome.outputs.chrome-path }}' }
@@ -177,5 +150,4 @@ jobs:
       - name: Stop gateway
         if: always()
         shell: pwsh
-        run: |
-          if (Test-Path server.pid) { Stop-Process -Id (Get-Content server.pid) -Force -ErrorAction SilentlyContinue }
+        run: pwsh -NoProfile -File tests/ci-stop-server.ps1
