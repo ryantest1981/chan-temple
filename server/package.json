@@ -1,0 +1,24 @@
+{
+  "name": "chan-temple-multiplayer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "禅意佛堂多人同步服务（Colyseus 房间 + Socket.io 轻社交）",
+  "scripts": {
+    "start": "node index.mjs",
+    "dev": "node --watch index.mjs",
+    "test:collective": "node tests/collective-smoke.mjs",
+    "test:load": "node tests/load-test.mjs",
+    "build:client": "esbuild node_modules/colyseus.js/build/esm/index.mjs --bundle --format=esm --platform=browser --alias:ws=./src/ws-shim.mjs --outfile=vendor/colyseus.browser.mjs"
+  },
+  "dependencies": {
+    "colyseus": "0.15.57",
+    "colyseus.js": "0.15.28",
+    "socket.io": "4.8.4",
+    "socket.io-client": "^4.8.4",
+    "three": "^0.160.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}

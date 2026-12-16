@@ -1,0 +1,17 @@
+{
+  "name": "chan-temple-cloudflare",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "禅意佛堂 Cloudflare Worker + Durable Objects 后端",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:init": "wrangler d1 execute chan_temple --file=./schema.sql --remote",
+    "db:local": "wrangler d1 execute chan_temple --file=./schema.sql --local",
+    "tail": "wrangler tail"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
