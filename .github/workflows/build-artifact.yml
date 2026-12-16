@@ -1,0 +1,49 @@
+name: Build Static Artifact
+
+on:
+  workflow_dispatch:
+    inputs:
+      api_base:
+        description: '可选：后端 HTTP 基址，例如 https://api.example.com'
+        required: false
+        default: ''
+      ws_base:
+        description: '可选：WebSocket 基址，例如 wss://api.example.com'
+        required: false
+        default: ''
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Install server build deps
+        run: npm ci --prefix server
+      - name: Build dist
+        shell: pwsh
+        env:
+          PUBLIC_API_BASE: ${{ inputs.api_base }}
+          PUBLIC_WS_BASE: ${{ inputs.ws_base }}
+          PUBLIC_NET_MODE: colyseus
+        run: node deploy/scripts/build-static.mjs
+      - name: Upload dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: chan-temple-dist
+          path: dist
+          if-no-files-found: error
+      - name: Summary
+        shell: pwsh
+        run: |
+          Add-Content $env:GITHUB_STEP_SUMMARY "## 静态包已生成"
+          Add-Content $env:GITHUB_STEP_SUMMARY ""
+          Add-Content $env:GITHUB_STEP_SUMMARY "下载 Artifact `chan-temple-dist`，解压后本地运行："
+          Add-Content $env:GITHUB_STEP_SUMMARY '```bash'
+          Add-Content $env:GITHUB_STEP_SUMMARY "npx serve dist"
+          Add-Content $env:GITHUB_STEP_SUMMARY '```'
+          Add-Content $env:GITHUB_STEP_SUMMARY "私有仓库的 GitHub Pages 不受当前账户计划支持；该 Artifact 是当前可用的测试包。"
