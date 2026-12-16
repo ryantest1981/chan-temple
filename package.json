@@ -1,0 +1,17 @@
+{
+  "name": "chan-temple-tests",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "禅意佛堂 UI 回归与视觉基线测试",
+  "scripts": {
+    "test:ui": "node tests/run-all.mjs",
+    "test:network": "node tests/run-all.mjs --with-network",
+    "test:visual": "node tests/compare-baseline.mjs",
+    "baseline:update": "node tests/screenshot-baseline.mjs --update"
+  },
+  "devDependencies": {
+    "pixelmatch": "^6.0.0",
+    "pngjs": "^7.0.0"
+  }
+}

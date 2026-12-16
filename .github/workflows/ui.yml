@@ -1,0 +1,88 @@
+name: UI Regression
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  ui:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    env:
+      PORT: '2660'
+      WORKER_PORT_BASE: '3500'
+      TEST_URL: 'http://127.0.0.1:2660/'
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Chrome
+        uses: browser-actions/setup-chrome@v1
+        with:
+          chrome-version: stable
+        id: chrome
+
+      - name: Install test deps
+        run: |
+          npm ci
+          npm ci --prefix server
+
+      - name: Start gateway
+        shell: pwsh
+        run: |
+          $p = Start-Process node -ArgumentList 'server/index.mjs' -PassThru -WindowStyle Hidden
+          $p.Id | Out-File -FilePath server.pid -Encoding ascii
+          $ok = $false
+          for ($i = 0; $i -lt 60; $i++) {
+            try {
+              $r = Invoke-WebRequest -UseBasicParsing -Uri 'http://127.0.0.1:2660/health' -TimeoutSec 2
+              if ($r.StatusCode -eq 200) { $ok = $true; break }
+            } catch { Start-Sleep -Seconds 1 }
+          }
+          if (-not $ok) { throw 'gateway not ready' }
+
+      - name: Functional + network regression
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+        run: npm run test:network
+
+      - name: Capture current screenshots
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+        run: node tests/screenshot-baseline.mjs
+
+      - name: Visual diff
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+          VISUAL_THRESHOLD: '0.005'
+        run: npm run test:visual
+
+      - name: 2G cold start
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}
+          NET_2G: '1'
+        run: node tests/network-matrix.mjs
+
+      - name: Stop gateway
+        if: always()
+        shell: pwsh
+        run: |
+          if (Test-Path server.pid) {
+            $serverPid = Get-Content server.pid
+            Stop-Process -Id $serverPid -Force -ErrorAction SilentlyContinue
+          }
+
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-results
+          path: |
+            tests/results*.json
+            tests/screenshots/current
+            tests/screenshots/diff
+          if-no-files-found: ignore

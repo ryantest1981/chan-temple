@@ -1,0 +1,67 @@
+# =====================================================================
+# 禅意佛堂 · Cloudflare Worker + Durable Objects
+# 部署：
+#   cd deploy/cloudflare
+#   npm install -g wrangler   # 或 npx wrangler
+#   wrangler login
+#   wrangler d1 create chan_temple
+#   # 将返回的 database_id 填入下方
+#   wrangler d1 execute chan_temple --file=./schema.sql --remote
+#   wrangler secret put ADMIN_TOKEN
+#   wrangler deploy
+# =====================================================================
+name = "chan-temple-api"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+workers_dev = true
+
+# 自定义域名（按需启用；先在 Cloudflare 托管该域名）
+# routes = [{ pattern = "api.example.com", custom_domain = true }]
+
+[observability]
+enabled = true
+head_sampling_rate = 0.1
+
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "RoomDO"
+
+[[durable_objects.bindings]]
+name = "REGISTRY"
+class_name = "RegistryDO"
+
+[[durable_objects.bindings]]
+name = "LOBBY"
+class_name = "LobbyDO"
+
+[[durable_objects.bindings]]
+name = "ANALYTICS"
+class_name = "AnalyticsDO"
+
+# 首次部署使用 v1；后续新增/重命名 class 时追加迁移，不要修改历史 tag
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RoomDO", "RegistryDO", "LobbyDO", "AnalyticsDO"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "chan_temple"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "."
+
+[triggers]
+# 每天 UTC 16:00（北京时间 00:00）生成昨日汇总
+crons = ["0 16 * * *"]
+
+[vars]
+ENVIRONMENT = "production"
+# 前端域名，逗号分隔；生产不要使用 *
+ALLOWED_ORIGINS = "https://temple.example.com,http://localhost:5173"
+MAX_ROOMS = "100"
+ROOM_CAPACITY = "100"
+BUILD_VERSION = "2026.12.15"
+
+# ---------------------------------------------------------------------
+# Secrets（不要写在此文件）：
+#   wrangler secret put ADMIN_TOKEN
+# ---------------------------------------------------------------------

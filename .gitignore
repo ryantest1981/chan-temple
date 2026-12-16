@@ -1,0 +1,16 @@
+﻿node_modules/
+server/node_modules/
+dist/
+tests/screenshots/current/
+tests/screenshots/diff/
+tests/results*.json
+server/data/collective.json
+server/metrics.json
+*.log
+.env
+.env.*
+
+tests/screenshots/*.jpg
+tests/screenshots/*.png
+tests/screenshots/baseline/debug-*.png
+
