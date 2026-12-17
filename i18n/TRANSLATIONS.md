@@ -258,9 +258,9 @@
 | `look.panel.aria` | 选择沙弥形象 | Choose an avatar | 沙弥の姿を選ぶ | 스님 모습 고르기 |
 | `look.panel.title` | 选择沙弥形象 | Choose avatar | 姿を選ぶ | 모습 고르기 |
 | `look.note` | 形象偏好已保存在本机 | Your choice is saved on this device | 選択はこの端末に保存されます | 선택은 이 기기에 저장됩니다 |
-| `look.warm.name` | 暖阳沙弥 | Sunny Novice | 暖陽沙弥 | 따뜻한 사미 |
-| `look.warm.short` | 暖阳 | Sun | 暖陽 | 햇살 |
-| `look.warm.desc` | 褐衣芒鞋 · 晨钟暮鼓 | Brown robe, straw sandals · morning bell, evening drum | 褐衣と草鞋・朝鐘暮鼓 | 갈색 가사와 짚신 · 아침 종과 저녁 북 |
+| `look.warm.name` | 灰袍沙弥 | Grey Robe Novice | 灰袍沙弥 | 회색 가사 사미 |
+| `look.warm.short` | 灰袍 | Grey | 灰袍 | 회색 |
+| `look.warm.desc` | 灰色僧袍 · 芒鞋行禅 | Grey robe and straw sandals · walking meditation | 灰色の袍と草鞋・歩く禅 | 회색 가사와 짚신 · 걷는 선 |
 | `look.jade.name` | 青灯沙弥 | Lantern Novice | 青灯沙弥 | 청등 사미 |
 | `look.jade.short` | 青灯 | Lamp | 青灯 | 등불 |
 | `look.jade.desc` | 灰袍念珠 · 静守青灯 | Grey robe with beads · keeping the quiet lamp | 灰の袍と数珠・青灯を守る | 회색 가사와 염주 · 고요한 등불을 지킴 |

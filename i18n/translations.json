@@ -281,22 +281,22 @@
       "ko": "선택은 이 기기에 저장됩니다"
     },
     "look.warm.name": {
-      "zh": "暖阳沙弥",
-      "en": "Sunny Novice",
-      "ja": "暖陽沙弥",
-      "ko": "따뜻한 사미"
+      "zh": "灰袍沙弥",
+      "en": "Grey Robe Novice",
+      "ja": "灰袍沙弥",
+      "ko": "회색 가사 사미"
     },
     "look.warm.short": {
-      "zh": "暖阳",
-      "en": "Sun",
-      "ja": "暖陽",
-      "ko": "햇살"
+      "zh": "灰袍",
+      "en": "Grey",
+      "ja": "灰袍",
+      "ko": "회색"
     },
     "look.warm.desc": {
-      "zh": "褐衣芒鞋 · 晨钟暮鼓",
-      "en": "Brown robe, straw sandals · morning bell, evening drum",
-      "ja": "褐衣と草鞋・朝鐘暮鼓",
-      "ko": "갈색 가사와 짚신 · 아침 종과 저녁 북"
+      "zh": "灰色僧袍 · 芒鞋行禅",
+      "en": "Grey robe and straw sandals · walking meditation",
+      "ja": "灰色の袍と草鞋・歩く禅",
+      "ko": "회색 가사와 짚신 · 걷는 선"
     },
     "look.jade.name": {
       "zh": "青灯沙弥",
