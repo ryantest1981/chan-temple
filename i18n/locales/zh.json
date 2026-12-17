@@ -18,7 +18,7 @@
  "fatal.engine": "3D 引擎加载失败，请检查网络后重试",
  "fatal.scene": "场景初始化失败：{msg}",
  "btn.retry": "重新加载",
- "hint.desktop": "WASD 移动 · 拖动旋转 · 滚轮缩放 · 点木鱼 / 念珠 / 上香",
+ "hint.desktop": "WASD / 方向键移动 · ←→ 转身 · 拖动旋转 · 滚轮缩放",
  "hint.joy.phone": "摇杆 / 点地 · 双指缩放 · 底部仪式",
  "hint.joy.tablet": "摇杆或单指拖拽移动 · 双指缩放 · 底部仪式",
  "hint.drag.phone": "单指拖拽移动 · 双指缩放 · 点地行走 · 底部仪式",

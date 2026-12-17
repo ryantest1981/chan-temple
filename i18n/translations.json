@@ -137,10 +137,10 @@
       "ko": "다시 불러오기"
     },
     "hint.desktop": {
-      "zh": "WASD 移动 · 拖动旋转 · 滚轮缩放 · 点木鱼 / 念珠 / 上香",
-      "en": "WASD move · drag to orbit · wheel zoom · tap woodfish / beads / incense",
-      "ja": "WASD移動・ドラッグ回転・ホイール拡大・木魚/数珠/お香をタップ",
-      "ko": "WASD 이동 · 드래그 회전 · 휠 확대 · 목탁/염주/향 탭"
+      "zh": "WASD / 方向键移动 · ←→ 转身 · 拖动旋转 · 滚轮缩放",
+      "en": "WASD / arrows move · ←→ turn · drag to orbit · wheel zoom",
+      "ja": "WASD / 矢印キー移動・←→ 旋回・ドラッグ回転・ホイール拡大",
+      "ko": "WASD / 방향키 이동 · ←→ 회전 · 드래그 회전 · 휠 확대"
     },
     "hint.joy.phone": {
       "zh": "摇杆 / 点地 · 双指缩放 · 底部仪式",

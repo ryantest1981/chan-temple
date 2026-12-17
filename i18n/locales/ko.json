@@ -18,7 +18,7 @@
  "fatal.engine": "3D 엔진 실패 — 네트워크 확인 후 재시도하세요",
  "fatal.scene": "장면 초기화 실패: {msg}",
  "btn.retry": "다시 불러오기",
- "hint.desktop": "WASD 이동 · 드래그 회전 · 휠 확대 · 목탁/염주/향 탭",
+ "hint.desktop": "WASD / 방향키 이동 · ←→ 회전 · 드래그 회전 · 휠 확대",
  "hint.joy.phone": "조이스틱/바닥 탭 · 두 손가락 확대 · 아래 의식",
  "hint.joy.tablet": "조이스틱 또는 한 손가락 드래그 · 두 손가락 확대 · 아래 의식",
  "hint.drag.phone": "한 손가락 드래그 이동 · 두 손가락 확대 · 바닥 탭 보행 · 아래 의식",

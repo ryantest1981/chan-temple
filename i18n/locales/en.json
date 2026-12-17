@@ -18,7 +18,7 @@
  "fatal.engine": "3D engine failed to load — check your network and retry",
  "fatal.scene": "Scene init failed: {msg}",
  "btn.retry": "Reload",
- "hint.desktop": "WASD move · drag to orbit · wheel zoom · tap woodfish / beads / incense",
+ "hint.desktop": "WASD / arrows move · ←→ turn · drag to orbit · wheel zoom",
  "hint.joy.phone": "Joystick / tap ground · pinch zoom · rituals below",
  "hint.joy.tablet": "Joystick or one-finger drag · pinch zoom · rituals below",
  "hint.drag.phone": "One-finger drag to move · pinch zoom · tap to walk · rituals below",

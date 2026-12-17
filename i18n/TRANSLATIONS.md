@@ -108,7 +108,7 @@
 
 | key | zh | en | ja | ko |
 |---|---|---|---|---|
-| `hint.desktop` | WASD 移动 · 拖动旋转 · 滚轮缩放 · 点木鱼 / 念珠 / 上香 | WASD move · drag to orbit · wheel zoom · tap woodfish / beads / incense | WASD移動・ドラッグ回転・ホイール拡大・木魚/数珠/お香をタップ | WASD 이동 · 드래그 회전 · 휠 확대 · 목탁/염주/향 탭 |
+| `hint.desktop` | WASD / 方向键移动 · ←→ 转身 · 拖动旋转 · 滚轮缩放 | WASD / arrows move · ←→ turn · drag to orbit · wheel zoom | WASD / 矢印キー移動・←→ 旋回・ドラッグ回転・ホイール拡大 | WASD / 방향키 이동 · ←→ 회전 · 드래그 회전 · 휠 확대 |
 | `hint.joy.phone` | 摇杆 / 点地 · 双指缩放 · 底部仪式 | Joystick / tap ground · pinch zoom · rituals below | ジョイスティック/地面タップ・ピンチ拡大・下部の儀式 | 조이스틱/바닥 탭 · 두 손가락 확대 · 아래 의식 |
 | `hint.joy.tablet` | 摇杆或单指拖拽移动 · 双指缩放 · 底部仪式 | Joystick or one-finger drag · pinch zoom · rituals below | ジョイスティックか1本指ドラッグ・ピンチ拡大・下部の儀式 | 조이스틱 또는 한 손가락 드래그 · 두 손가락 확대 · 아래 의식 |
 | `hint.drag.phone` | 单指拖拽移动 · 双指缩放 · 点地行走 · 底部仪式 | One-finger drag to move · pinch zoom · tap to walk · rituals below | 1本指ドラッグ移動・ピンチ拡大・地面タップで歩行・下部の儀式 | 한 손가락 드래그 이동 · 두 손가락 확대 · 바닥 탭 보행 · 아래 의식 |

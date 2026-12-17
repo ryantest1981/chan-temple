@@ -33,6 +33,7 @@ jobs:
         env:
           PUBLIC_ASSET_BASE: /chan-temple
           PUBLIC_NET_MODE: colyseus
+          PUBLIC_START_AREA: out
         run: node deploy/scripts/build-static.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

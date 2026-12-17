@@ -632,3 +632,33 @@ node tests\functional-smoke.mjs
 - 真机矩阵（iPhone Safari / Android WebView / iPad / 微信内置浏览器）仍需真机或云测执行。
 - Cloudflare DO 真实账号压测与多地域灰度未执行；当前结论仅覆盖本地 Node 网关。
 - 隐私政策 / 用户协议 / 非宗教声明仍需法务终审；四语文案建议母语者润色。
+
+---
+
+## 19. 初始户外 / 连续场景 / 人形角色 / 方向键（2026-12-17）
+
+### 19.1 变更
+
+| 项 | 实现 |
+| --- | --- |
+| 初始场景 | 新增 `START_AREA` 运行时配置；`build-static.mjs` 支持 `PUBLIC_START_AREA`；GitHub Pages 构建使用 `out`，本地/测试默认 `hall` |
+| 连续场景 | 户外山门 `z=-4.9` 设传送区进入佛堂；佛堂后门 `z=4.65` 返回户外；切换时写入目标场景出生点，避免来回弹跳 |
+| 人形角色 | 沙弥增加眼睛 / 鼻 / 嘴 / 手 / 鞋履与腰带；僧袍缩短露出腿部，髋部抬至 0.62 |
+| 方向键 | ↑↓ 前进 / 后退，←→ 原地转身（2.2 rad/s）；WASD 平移保留；修正前进轴反置（原 `-iy`） |
+| 控制提示 | `hint.desktop` 四语更新为 `WASD / 方向键移动 · ←→ 转身` |
+
+### 19.2 验证
+
+| 脚本 | 结果 |
+| --- | --- |
+| `tests/run-all.mjs --with-network` | 5/5 passed；functional / pagoda / panel 5 视口 / 24 语种设备矩阵 / 网络矩阵 |
+| `tests/screenshot-baseline.mjs` + `compare-baseline.mjs` | 刷新 10 张基线；`current` 比对 **10/10，差异 0%** |
+| CDP 键盘/传送实测 | ← 转身 `yaw 0.30 → 1.64`；户外 `out` 起点按 ↑ 5.2s 触发山门传送，进入 `hall` |
+| `server/tests/collective-smoke.mjs` | 连灯 / 搬瓦 / 上香 / 奉茶 / 举报隐藏 / 持久化通过 |
+| `server/tests/admin-ugc-smoke.mjs` | 401 / 列表 / 隐藏 / 恢复 / 删除通过（`ADMIN_TOKEN=test-admin`） |
+
+### 19.3 后端托管边界
+
+- GitHub Actions 不适合作为长期后端宿主：Job 结束即回收、无稳定 WebSocket 公网入口、无持久卷、单 Job 最长 6 小时。
+- 当前 Pages 仍为纯静态前端，`API_BASE` / `WS_BASE` 为空时显示「多人服务未连接」，走单机/离线。
+- 持久多人后端需部署到 Render / Railway / Fly.io / VPS 或 Cloudflare DO；配置 `PUBLIC_API_BASE` / `PUBLIC_WS_BASE` 后重新构建 Pages。
