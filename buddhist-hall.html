@@ -3965,16 +3965,28 @@ function init() {
 
     /* 山门 */
     const gate = new THREE.Group();
-    gate.position.set(0, 0, 10.8);
+    gate.position.set(0, 0, -6.1);
     g.add(gate);
     const gateMat = new THREE.MeshStandardMaterial({ color: 0x6b4a2c, roughness: .9 });
-    put(box(.34, 3.2, .34, gateMat), -2.2, 1.6, 0, gate, true);
-    put(box(.34, 3.2, .34, gateMat), 2.2, 1.6, 0, gate, true);
-    put(box(5.2, .3, .4, gateMat), 0, 3.3, 0, gate, true);
-    const gateRoof = new THREE.Mesh(new THREE.ConeGeometry(4.0, 1.1, 4),
+    put(box(.46, 4.2, .46, gateMat), -3.0, 2.1, 0, gate, true);
+    put(box(.46, 4.2, .46, gateMat), 3.0, 2.1, 0, gate, true);
+    put(box(7.0, .4, .5, gateMat), 0, 4.2, 0, gate, true);
+    put(box(7.8, .2, .7, gateMat), 0, 4.45, 0, gate, true);
+    const gateRoof = new THREE.Mesh(new THREE.ConeGeometry(5.6, 1.5, 4),
       new THREE.MeshStandardMaterial({ color: 0x3a3a36, roughness: .9 }));
     gateRoof.rotation.y = Math.PI / 4;
-    put(gateRoof, 0, 3.95, 0, gate, true);
+    put(gateRoof, 0, 5.2, 0, gate, true);
+    /* 山门石阶 */
+    g.add(mergeBoxes([
+      { w: 6.4, h: .16, d: 1.1, x: 0, y: .08, z: -5.15 },
+      { w: 5.8, h: .16, d: 1.0, x: 0, y: .24, z: -5.75 },
+      { w: 5.2, h: .16, d: .9, x: 0, y: .40, z: -6.3 }
+    ], M.stone));
+    /* 山门两侧矮墙 */
+    g.add(mergeBoxes([
+      { w: .35, h: 1.9, d: 1.5, x: -4.5, y: .95, z: -6.1 },
+      { w: .35, h: 1.9, d: 1.5, x: 4.5, y: .95, z: -6.1 }
+    ], M.stone));
     const plaqueTex = canvasTex(128, 64, (x, w, h) => {
       x.fillStyle = '#2f3a2a'; x.fillRect(0, 0, w, h);
       x.fillStyle = '#e8c87a';
@@ -3982,12 +3994,14 @@ function init() {
       x.textAlign = 'center'; x.textBaseline = 'middle';
       x.fillText('山寺', w / 2, h / 2 + 2);
     });
-    const plaque = new THREE.Mesh(new THREE.PlaneGeometry(1.5, .6),
+    const plaque = new THREE.Mesh(new THREE.PlaneGeometry(1.9, .72),
       new THREE.MeshBasicMaterial({ map: plaqueTex }));
-    plaque.position.set(0, 2.85, .27);
+    plaque.position.set(0, 3.55, .32);
     gate.add(plaque);
-    obs.push({ type: 'rect', x0: -2.5, x1: -1.9, z0: 10.6, z1: 11.0 });
-    obs.push({ type: 'rect', x0: 1.9, x1: 2.5, z0: 10.6, z1: 11.0 });
+    obs.push({ type: 'rect', x0: -3.3, x1: -2.7, z0: -6.3, z1: -5.9 });
+    obs.push({ type: 'rect', x0: 2.7, x1: 3.3, z0: -6.3, z1: -5.9 });
+    obs.push({ type: 'rect', x0: -4.7, x1: -4.3, z0: -6.9, z1: -5.3 });
+    obs.push({ type: 'rect', x0: 4.3, x1: 4.7, z0: -6.9, z1: -5.3 });
 
     /* 远山三层 + 落日 */
     const mtn = new THREE.MeshBasicMaterial({ color: 0x3d4f63, fog: true });
