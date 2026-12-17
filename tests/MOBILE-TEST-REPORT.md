@@ -702,3 +702,23 @@ ode i18n/build.mjs --check | 676 keys · 575 used · 0 errors · 0 unused |
 - 现象：圆门外露出矩形天幕，墙体缺口与圆门不匹配。
 - 处理：在门洞处新增 2.6m 见方的纸墙遮罩平面（同名 paperTex + 圆形 alphaMap 镂空），与墙体同材质受光；并把庭院暖光晕 sprite 缩小为太阳周围 1.15 倍光晕，消除矩形亮块。
 - 验证：	ests/screenshot-baseline.mjs 10 张无 pageErrors，compare-baseline 10/10 差异 0%；un-all --with-network 5/5；i18n 676 keys 0 错误。
+
+## 21. 场景放大 / 远景填充 / Cloudflare 持久托管（本轮）
+
+### 21.1 场景
+- 新增 pplyAreaScale：佛堂 1.25、禅房 1.10、庭院 1.55、塔院 1.50、户外 1.70；几何、边界、镜头、传送点、障碍、雾距同步缩放。
+- 新增 ddBackdrop：大地面 + 90~130 棵实例化树环 + 远山剪影；庭院 / 塔院 / 户外边界外不再出现空白，树冠与山脊自然过渡到雾中。
+- 月洞门远景天空改为黄昏渐变（暗蓝→暖橙），门外山脊 / 檐角 / 亮窗可见。
+- 调试：document.body.dataset.peers 暴露同殿在线人数，供自动化断言。
+
+### 21.2 自动化验证
+- 视觉基线重采 10 张，compare-baseline 10/10 差异 0%。
+- 	ests/run-all.mjs --with-network：functional / pagoda / panel-matrix（5 尺寸）/ device-language（24 组合）/ network（断网 / 3G）5/5 全绿。
+- 线上功能冒烟（https://chan-temple.pages.dev）：仪式、场景、语言、持久化全部通过，无 pageErrors。
+- 双客户端同殿测试：两端 peers = 1，依次切换禅房→庭院→塔院→户外→佛堂，ody.dataset.area 全部正确，WebGL 正常，控制台零错误。
+
+### 21.3 Cloudflare 部署
+- Worker + 4 个 Durable Object（Room / Registry / Lobby / Analytics）+ D1（chan_temple，WNAM）。
+- API：https://api.niumatribe.icu（自定义域，/health 200）。
+- 前端：https://chan-temple.pages.dev（NET_MODE=do，WSS 指向同域 API）。
+- WS 协议实测：welcome / peer:add / snap / lobby rooms:update 全部正常。

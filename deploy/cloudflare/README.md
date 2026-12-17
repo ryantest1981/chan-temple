@@ -229,3 +229,14 @@ node deploy/scripts/build-static.mjs
 3. LobbyDO 单例在超大在线量下会成为热点，需分片。
 4. D1 是异步分析库，不参与实时房间状态；不要用 D1 做在线人数强一致判断。
 5. 本版本不提供支付；原 `OrdersDO` / 支付回调实现已移除。
+
+---
+
+## 10. 当前线上实例（2026-12-17）
+
+- Worker / API：https://api.niumatribe.icu （workers.dev: https://chan-temple-api.haiyaproxy.workers.dev）
+- 前端（Pages）：https://chan-temple.pages.dev
+- D1：chan_temple（database_id 833bd27a-2926-41db-a855-fd21fbf7deb6，region WNAM）
+- 已配置 ALLOWED_ORIGINS：chan-temple.pages.dev / ryantest1981.github.io / localhost:5173
+- 自检：curl https://api.niumatribe.icu/health /api/capacity /api/rooms
+- 前端重发：PUBLIC_START_AREA=out PUBLIC_API_BASE=https://api.niumatribe.icu PUBLIC_WS_BASE=wss://api.niumatribe.icu PUBLIC_NET_MODE=do node deploy/scripts/build-static.mjs，然后 wrangler pages deploy dist --project-name chan-temple --branch main

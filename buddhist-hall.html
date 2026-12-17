@@ -6036,6 +6036,7 @@ function init() {
 
   const peerMeta = new Map();            // id -> {name, look}
   const remotes = new Map();             // id -> 远端视图
+  function syncPeerCount() { document.body.dataset.peers = String(remotes.size); }
   const remoteGroup = new THREE.Group();
   scene.add(remoteGroup);
 
@@ -6132,7 +6133,7 @@ function init() {
       phase: Math.random() * 6.28, blend: 0, lastSeen: performance.now(), hidden: false
     };
     remoteGroup.add(root);
-    remotes.set(meta.id, r);
+    remotes.set(meta.id, r); syncPeerCount();
     return r;
   }
   function disposeRemote(r) {
@@ -6148,7 +6149,7 @@ function init() {
     const old = remotes.get(id);
     const m = peerMeta.get(id);
     if (!old || !m) return;
-    disposeRemote(old); remotes.delete(id);
+    disposeRemote(old); remotes.delete(id); syncPeerCount();
     const nr = makeRemote(m);
     nr.tx = old.tx; nr.tz = old.tz; nr.tyaw = old.tyaw;
     nr.firstSnap = old.firstSnap;
@@ -6196,7 +6197,7 @@ function init() {
   }
   function updateRemote(r, dt, t) {
     const now = performance.now();
-    if (now - r.lastSeen > 5200) { disposeRemote(r); remotes.delete(r.id); return; }
+    if (now - r.lastSeen > 5200) { disposeRemote(r); remotes.delete(r.id); syncPeerCount(); return; }
     if (now - r.lastSeen > 2600) { r.hidden = true; r.root.visible = false; return; } // 出兴趣圈 → 隐藏
     if (r.tx === null) { r.root.visible = false; return; } // 尚无快照
     r.hidden = false;
@@ -6839,7 +6840,7 @@ function init() {
       room.onMessage('peer:remove', (m) => {
         peerMeta.delete(m.id);
         const r = remotes.get(m.id);
-        if (r) { disposeRemote(r); remotes.delete(m.id); }
+        if (r) { disposeRemote(r); remotes.delete(m.id); syncPeerCount(); }
       });
       room.onMessage('peer:look', (m) => {
         const pm = peerMeta.get(m.id);
@@ -9756,6 +9757,7 @@ function init() {
 </script>
 </body>
 </html>
+
 
 
 

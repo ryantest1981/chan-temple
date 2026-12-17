@@ -1,4 +1,4 @@
-# =====================================================================
+﻿# =====================================================================
 # 禅意佛堂 · Cloudflare Worker + Durable Objects
 # 部署：
 #   cd deploy/cloudflare
@@ -16,7 +16,7 @@ compatibility_date = "2026-01-01"
 workers_dev = true
 
 # 自定义域名（按需启用；先在 Cloudflare 托管该域名）
-# routes = [{ pattern = "api.example.com", custom_domain = true }]
+routes = [{ pattern = "api.niumatribe.icu", custom_domain = true }]
 
 [observability]
 enabled = true
@@ -46,7 +46,7 @@ new_sqlite_classes = ["RoomDO", "RegistryDO", "LobbyDO", "AnalyticsDO"]
 [[d1_databases]]
 binding = "DB"
 database_name = "chan_temple"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "833bd27a-2926-41db-a855-fd21fbf7deb6"
 migrations_dir = "."
 
 [triggers]
@@ -56,12 +56,14 @@ crons = ["0 16 * * *"]
 [vars]
 ENVIRONMENT = "production"
 # 前端域名，逗号分隔；生产不要使用 *
-ALLOWED_ORIGINS = "https://temple.example.com,http://localhost:5173"
+ALLOWED_ORIGINS = "https://chan-temple.pages.dev,https://ryantest1981.github.io,http://localhost:5173,http://127.0.0.1:2740"
 MAX_ROOMS = "100"
 ROOM_CAPACITY = "100"
-BUILD_VERSION = "2026.12.15"
+BUILD_VERSION = "2026.12.17"
 
 # ---------------------------------------------------------------------
 # Secrets（不要写在此文件）：
 #   wrangler secret put ADMIN_TOKEN
 # ---------------------------------------------------------------------
+
+
