@@ -282,7 +282,7 @@
 | `area.go` | 前往 | Go | 行く | 이동 |
 | `area.hereTag` | 当前 | Here | 現在 | 현재 |
 | `area.atTag` | 所在 | You | 現在 | 현재 |
-| `area.note` | 禅房 / 庭院 / 户外为静修场景，暂不同步多人位置 | Zen Room / Courtyard / Terrace are solo retreats — multiplayer positions not synced | 禅房・中庭・屋外は静修シーン（多人同期なし） | 선방 / 안뜰 / 야외는 정수 공간, 멀티 위치는 동기화되지 않습니다 |
+| `area.note` | 五大场景均与同殿同修同步位置，切景后仍能看见彼此 | All five scenes sync positions with your hall — you can still see each other after switching | 五つのシーンすべてで同じ殿堂の仲間と位置を同期します | 다섯 장면 모두 같은 전각의 동료와 위치가 동기화됩니다 |
 | `area.hall.name` | 大雄宝殿 | Great Buddha Hall | 大雄宝殿 | 대웅보전 |
 | `area.hall.short` | 佛堂 | Hall | 仏堂 | 불당 |
 | `area.hall.title` | 禅 · 佛堂 | Zen · Hall | 禅・仏堂 | 선 · 불당 |

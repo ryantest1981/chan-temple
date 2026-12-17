@@ -401,10 +401,10 @@
       "ko": "이미 여기 있습니다"
     },
     "area.note": {
-      "zh": "禅房 / 庭院 / 户外为静修场景，暂不同步多人位置",
-      "en": "Zen Room / Courtyard / Terrace are solo retreats — multiplayer positions not synced",
-      "ja": "禅房・中庭・屋外は静修シーン（多人同期なし）",
-      "ko": "선방 / 안뜰 / 야외는 정수 공간, 멀티 위치는 동기화되지 않습니다"
+      "zh": "五大场景均与同殿同修同步位置，切景后仍能看见彼此",
+      "en": "All five scenes sync positions with your hall — you can still see each other after switching",
+      "ja": "五つのシーンすべてで同じ殿堂の仲間と位置を同期します",
+      "ko": "다섯 장면 모두 같은 전각의 동료와 위치가 동기화됩니다"
     },
     "area.hall.name": {
       "zh": "大雄宝殿",
@@ -4080,3 +4080,4 @@
     }
   }
 }
+

@@ -1,4 +1,4 @@
-﻿# 3D 佛堂 · 移动端专项兼容性测试报告
+# 3D 佛堂 · 移动端专项兼容性测试报告
 
 - 测试日期：2026-12-02
 - 被测页面：`buddhist-hall.html`（单文件页面，Three.js / 模型贴图均为本地 vendor + 程序化生成）
@@ -722,3 +722,10 @@ ode i18n/build.mjs --check | 676 keys · 575 used · 0 errors · 0 unused |
 - API：https://api.niumatribe.icu（自定义域，/health 200）。
 - 前端：https://chan-temple.pages.dev（NET_MODE=do，WSS 指向同域 API）。
 - WS 协议实测：welcome / peer:add / snap / lobby rooms:update 全部正常。
+
+### 21.4 五场景多人同步（新增）
+- 客户端 state 携带 `ar`（场景 id），DO 按场景独立兴趣过滤与快照（快照第 7 位为场景码）。
+- 服务端按场景校验坐标边界；切景首帧跳过瞬移限幅。
+- 远端模型仅在本场景可见，`body.dataset.peers` 统计当前场景同修。
+- 实测：单浏览器 + 原始 WS 同修，佛堂→禅房→庭院→塔院→户外→佛堂，每景 peers=1、零异常；同殿双浏览器同景 peers=1:1。
+- 分享链接 `?room=` 现会等待房间列表同步（最多 2.5s）再入殿，减少被分配到他殿。
