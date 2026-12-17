@@ -3117,6 +3117,38 @@ function init() {
     hallGroup.add(ch); // 佛堂静态件 / 香雾 / 浮尘 / 灯笼点光一起显隐
   }
 
+  /* 场景整体放大：几何按组缩放，玩法坐标同步放大，保证碰撞 / 传送 / 镜头一致 */
+  function applyAreaScale(area, k) {
+    if (!area || !k || Math.abs(k - 1) < 1e-4) return;
+    area.scale = k;
+    area.group.scale.setScalar(k);
+    const zone = (b) => {
+      if (!b) return;
+      if (typeof b.x0 === 'number') { b.x0 *= k; b.x1 *= k; }
+      if (typeof b.z0 === 'number') { b.z0 *= k; b.z1 *= k; }
+    };
+    zone(area.bounds); zone(area.cam);
+    if (area.spawn) { area.spawn.x *= k; area.spawn.z *= k; }
+    if (area.view && area.view.dist) area.view.dist *= Math.pow(k, .55);
+    if (area.cushion) { area.cushion.x *= k; area.cushion.z *= k; }
+    if (area.bow) { area.bow.x *= k; area.bow.z *= k; }
+    if (area.ritual) {
+      for (const key of Object.keys(area.ritual)) {
+        const p = area.ritual[key];
+        if (p && typeof p.x === 'number') { p.x *= k; p.z *= k; if (typeof p.y === 'number') p.y *= k; }
+      }
+    }
+    if (area.circleCenter) { area.circleCenter.x *= k; area.circleCenter.z *= k; area.walkRadius = 3.0 * k; }
+    if (area.portals) for (const p of area.portals) { p.x *= k; p.z *= k; p.r *= Math.sqrt(k); }
+    for (const o of area.obstacles) {
+      if (typeof o.x === 'number') { o.x *= k; o.z *= k; }
+      if (typeof o.r === 'number') o.r *= k;
+      if (typeof o.x0 === 'number') { o.x0 *= k; o.x1 *= k; o.z0 *= k; o.z1 *= k; }
+    }
+    if (area.fog) { area.fog.near *= k; area.fog.far *= k; }
+  }
+  const AREA_SCALE = { hall: 1.25, zen: 1.1, court: 1.55, pagoda: 1.5, out: 1.7 };
+
   const HALL_AREA = {
     id: 'hall', name: '大雄宝殿', short: '佛堂', title: '禅 · 佛堂', icon: '殿',
     desc: '礼佛、木鱼、念珠、上香，与同修共处一殿。',
@@ -3143,6 +3175,7 @@ function init() {
 
   const AREAS = Object.create(null);
   AREAS.hall = HALL_AREA;
+  applyAreaScale(HALL_AREA, AREA_SCALE.hall);
 
   /* 佛堂右侧门（通往庭院），与传送区一致 */
   (function hallSideDoor() {
@@ -3328,6 +3361,55 @@ function init() {
     m.rotation.x = -Math.PI / 2;
     m.receiveShadow = true;
     return m;
+  }
+  /* 远景填充：草地延伸 + 树环 + 远山剪影，避免走到边界出现空白 */
+  function addBackdrop(parent, cfg) {
+    let seed = cfg.seed || 7;
+    const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+    const skirt = new THREE.Mesh(new THREE.PlaneGeometry(cfg.size || 180, cfg.size || 180),
+      new THREE.MeshStandardMaterial({ color: cfg.ground || 0x46512f, roughness: 1 }));
+    skirt.rotation.x = -Math.PI / 2;
+    skirt.position.y = cfg.y != null ? cfg.y : -.045;
+    parent.add(skirt);
+    const up = new THREE.Vector3(0, 1, 0);
+    const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), pos = new THREE.Vector3();
+    const hillCount = cfg.hillCount || 14;
+    const hills = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1, 7),
+      new THREE.MeshStandardMaterial({ color: cfg.hill || 0x39424d, roughness: 1 }), hillCount);
+    for (let i = 0; i < hillCount; i++) {
+      const a = (i / hillCount) * Math.PI * 2 + rnd() * .25;
+      const r = (cfg.hillRadius || 30) * (.82 + rnd() * .36);
+      const h = (cfg.hillH || 9) * (.7 + rnd() * .8);
+      pos.set(Math.sin(a) * r, h / 2 - 1.2, Math.cos(a) * r);
+      q.setFromAxisAngle(up, rnd() * 3.1);
+      sc.set(8 + rnd() * 12, h, 8 + rnd() * 12);
+      m4.compose(pos, q, sc); hills.setMatrixAt(i, m4);
+    }
+    hills.instanceMatrix.needsUpdate = true; hills.frustumCulled = false;
+    parent.add(hills);
+    const treeCount = cfg.treeCount || 80;
+    const inner = cfg.treeInner || 12, outer = cfg.treeOuter || 34;
+    const canopy = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 1, 6),
+      new THREE.MeshStandardMaterial({ color: cfg.tree || 0x2f4428, roughness: 1 }), treeCount);
+    const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(.07, .1, 1, 5),
+      new THREE.MeshStandardMaterial({ color: 0x3a2b1c, roughness: 1 }), treeCount);
+    for (let i = 0; i < treeCount; i++) {
+      const a = rnd() * Math.PI * 2;
+      const r = inner + (outer - inner) * Math.sqrt(rnd());
+      const th = 1.2 + rnd() * 1.1;
+      const ch = 2.6 + rnd() * 3.4;
+      const cw = 1.15 + rnd() * 1.25;
+      pos.set(Math.sin(a) * r, th + ch / 2, Math.cos(a) * r);
+      q.setFromAxisAngle(up, rnd() * 3.1);
+      sc.set(cw, ch, cw);
+      m4.compose(pos, q, sc); canopy.setMatrixAt(i, m4);
+      pos.set(Math.sin(a) * r, th / 2, Math.cos(a) * r);
+      q.identity(); sc.set(1, th, 1);
+      m4.compose(pos, q, sc); trunks.setMatrixAt(i, m4);
+    }
+    canopy.instanceMatrix.needsUpdate = true; trunks.instanceMatrix.needsUpdate = true;
+    canopy.frustumCulled = false; trunks.frustumCulled = false;
+    parent.add(canopy); parent.add(trunks);
   }
 
   /* ---- 韩式寺院通用构件：石灯 / 檐下灯笼 / 瓦檐 ---- */
@@ -3611,6 +3693,7 @@ function init() {
       }
     };
     AREAS.zen = zen;
+    applyAreaScale(zen, AREA_SCALE.zen);
     syncZenScroll();
     return zen;
   }
@@ -3635,6 +3718,7 @@ function init() {
     stoneTex.repeat.set(4, 4);
     const floor = areaFloor(13.6, 13.6, new THREE.MeshStandardMaterial({ map: stoneTex, color: 0xa39880, roughness: .96 }));
     g.add(floor); picks.push(floor);
+    addBackdrop(g, { size: 150, ground: 0x3f4429, tree: 0x2f4326, hill: 0x2b2b33, treeInner: 8.6, treeOuter: 40, treeCount: 90, hillRadius: 32, hillH: 10, seed: 21 });
 
     /* 围墙 + 月洞门 */
     const wall = new THREE.MeshStandardMaterial({ map: paperTex, color: 0xb9a98c, roughness: .95 });
@@ -3684,8 +3768,8 @@ function init() {
     const skyGeo = new THREE.PlaneGeometry(9, 6.2, 1, 12);
     const skyPos = skyGeo.attributes.position;
     const skyCols = [];
-    const skyTop = new THREE.Color(0x28324e), skyMid = new THREE.Color(0x7a6278);
-    const skyWarm = new THREE.Color(0xe0a26a), skyLow = new THREE.Color(0x4a4438);
+    const skyTop = new THREE.Color(0x1c2431), skyMid = new THREE.Color(0x474056);
+    const skyWarm = new THREE.Color(0xa06b44), skyLow = new THREE.Color(0x33302a);
     for (let i = 0; i < skyPos.count; i++) {
       const f = (skyPos.getY(i) + 3.1) / 6.2;
       const c = f > .62 ? skyTop.clone().lerp(skyMid, (1 - f) / .38)
@@ -3998,6 +4082,7 @@ function init() {
       for (let i = 0; i < lampGlows.length; i++) lampGlows[i].material.opacity = .66 + .14 * Math.sin(t * 6 + i * 2);
     };
     AREAS.court = court;
+    applyAreaScale(court, AREA_SCALE.court);
     return court;
   }
 
@@ -4007,6 +4092,7 @@ function init() {
     const obs = [], picks = [];
     const floor = areaFloor(15.0, 30.0, new THREE.MeshStandardMaterial({ color: 0x8c8270, roughness: .96 }));
     g.add(floor); picks.push(floor);
+    addBackdrop(g, { size: 170, ground: 0x454531, tree: 0x2d3d28, hill: 0x30322e, treeInner: 9.5, treeOuter: 40, treeCount: 95, hillRadius: 32, hillH: 11, seed: 33 });
 
     g.add(mergeBoxes([
       { w: 15.0, h: .5, d: .4, x: 0, y: .25, z: -7.3 },
@@ -4128,6 +4214,7 @@ function init() {
       update: () => {}
     };
     AREAS.pagoda = pagodaArea;
+    applyAreaScale(pagodaArea, AREA_SCALE.pagoda);
     return pagodaArea;
   }
 
@@ -4147,6 +4234,7 @@ function init() {
     grassTex.repeat.set(8, 8);
     const ground = areaFloor(26, 26, new THREE.MeshStandardMaterial({ map: grassTex, color: 0x8a9468, roughness: .98 }));
     g.add(ground); picks.push(ground);
+    addBackdrop(g, { size: 210, ground: 0x4a5530, tree: 0x2c4524, hill: 0x33404a, treeInner: 14, treeOuter: 52, treeCount: 130, hillRadius: 38, hillH: 14, seed: 7 });
 
     /* 山门 */
     const gate = new THREE.Group();
@@ -4445,6 +4533,7 @@ function init() {
       sunDisc.material.opacity = .72 + .06 * Math.sin(t * .7);
     };
     AREAS.out = out;
+    applyAreaScale(out, AREA_SCALE.out);
     return out;
   }
 
@@ -5060,7 +5149,7 @@ function init() {
     if (action === 'sit' && curArea.cushion) {
       setMoveTarget(curArea.cushion.x, curArea.cushion.z); toast('前往蒲团'); return;
     }
-    if (action === 'altar') { setMoveTarget(clamp(hit.point.x, -1.6, 1.6), -1.72); return; }
+    if (action === 'altar') { const ak = curArea.scale || 1; setMoveTarget(clamp(hit.point.x, -1.6 * ak, 1.6 * ak), -1.72 * ak); return; }
     const gb = curArea.bounds;
     setMoveTarget(clamp(hit.point.x, gb.x0, gb.x1), clamp(hit.point.z, gb.z0, gb.z1)); // 地面落点
   }
@@ -9503,6 +9592,7 @@ function init() {
     const dz = playerPos.z - c.z;
     pagodaWalk.active = true;
     pagodaWalk.center = c;
+    pagodaWalk.radius = curArea.walkRadius || 3.0;
     pagodaWalk.angle = Math.atan2(dz, dx);
     pagodaWalk.laps = 0;
     document.body.dataset.pagodaWalk = '1';
@@ -9666,6 +9756,12 @@ function init() {
 </script>
 </body>
 </html>
+
+
+
+
+
+
 
 
 
