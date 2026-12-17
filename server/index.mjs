@@ -607,7 +607,7 @@ const httpServer = http.createServer((req, res) => {
       if (ok) res.setHeader('Access-Control-Allow-Origin', allow.includes('*') ? '*' : origin);
       res.setHeader('Vary', 'Origin');
       res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
-      res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+      res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
       res.setHeader('Access-Control-Max-Age', '86400');
       if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
     }
@@ -635,6 +635,7 @@ const httpServer = http.createServer((req, res) => {
       const roomId = safeText(q.get('room'), 64) || 'lobby';
       return json(res, 200, collectivePayload(roomId));
     }
+    if (url.startsWith('/api/admin/ugc')) return handleAdminUgc(req, res, url);
     const mPing = url.match(/^\/inst\/([^/]+)\/ping$/);
     if (mPing) return pingInstance(mPing[1], res);
     if (url === '/api/metrics/summary') return json(res, 200, metricSummary());
@@ -790,6 +791,7 @@ function loadCollective() {
         const item = {
           id: it.id | 0, slot: it.slot, color: it.color, wish: it.wish,
           author: it.author, authorId: it.authorId || '', ts: it.ts || Date.now(),
+          hidden: it.hidden === true,
           reporters: new Set(Array.isArray(it.reporters) ? it.reporters : [])
         };
         r.slots.set(item.slot, item);
@@ -812,6 +814,7 @@ function saveCollective() {
       const items = [...r.slots.values()].map((it) => ({
         id: it.id, slot: it.slot, color: it.color, wish: it.wish,
         author: it.author, authorId: it.authorId || '', ts: it.ts,
+        hidden: it.hidden === true,
         reporters: [...(it.reporters || [])]
       }));
       if (items.length) out.lanterns[roomId] = items;
@@ -849,6 +852,55 @@ function lanternState(roomId) {
     }));
   return { roomId, slots: LANTERN_SLOTS, colors: [...LANTERN_COLORS], items, total: items.length };
 }
+const MODERATION_FILE = path.resolve(process.env.MODERATION_FILE || path.join(__dirname, 'data', 'moderation.jsonl'));
+function adminAuthorized(req) {
+  const token = process.env.ADMIN_TOKEN;
+  if (!token) return false;
+  const auth = String(req.headers.authorization || '');
+  return auth === 'Bearer ' + token;
+}
+function logModeration(entry) {
+  try {
+    fs.mkdirSync(path.dirname(MODERATION_FILE), { recursive: true });
+    fs.appendFileSync(MODERATION_FILE, JSON.stringify({ ts: Date.now(), ...entry }) + '\n');
+  } catch (_) { }
+}
+function adminUgcPayload(roomId) {
+  const r = lanternRoom(roomId);
+  const items = [...r.slots.values()].map((x) => ({
+    id: x.id, slot: x.slot, color: x.color, wish: x.wish,
+    author: x.author, authorId: x.authorId || '', ts: x.ts,
+    hidden: x.hidden === true, reports: (x.reporters || new Set()).size
+  })).sort((a, b) => a.slot - b.slot);
+  return { roomId, items, tiles: tileState(roomId) };
+}
+async function handleAdminUgc(req, res, url) {
+  if (!adminAuthorized(req)) return json(res, 401, { ok: false, error: 'unauthorized' });
+  if (req.method === 'GET' && url === '/api/admin/ugc') {
+    const q = new URL(req.url, 'http://localhost').searchParams;
+    return json(res, 200, adminUgcPayload(safeText(q.get('room'), 64) || 'lobby'));
+  }
+  const m = url.match(/^\/api\/admin\/ugc\/(\d+)\/(hide|restore|delete)$/);
+  if (!m || req.method !== 'POST') return json(res, 404, { ok: false, error: 'not found' });
+  const itemId = Number(m[1]);
+  const action = m[2];
+  let body = {};
+  try { body = JSON.parse((await readBody(req)).toString('utf8') || '{}'); } catch (_) { }
+  const roomId = safeText(body.roomId || body.room, 64) || 'lobby';
+  const reason = safeText(body.reason, 120) || '';
+  const r = lanternRoom(roomId);
+  let found = null;
+  for (const it of r.slots.values()) if (it.id === itemId) { found = it; break; }
+  if (!found) return json(res, 404, { ok: false, error: 'gone' });
+  if (action === 'delete') r.slots.delete(found.slot);
+  else found.hidden = action === 'hide';
+  markCollectiveDirty();
+  const state = lanternState(roomId);
+  io.to('room:' + roomId).emit('lantern:update', state);
+  logModeration({ actor: 'admin', roomId, itemId, action, reason });
+  return json(res, 200, { ok: true, state, admin: adminUgcPayload(roomId) });
+}
+
 function tileState(roomId) {
   const count = COLLECTIVE.tiles.get(roomId) || 0;
   return {
@@ -1106,7 +1158,7 @@ io.on('connection', (socket) => {
     }
     found.reporters.add(socket.id);
     const hidden = found.reporters.size >= 3;
-    if (hidden) r.slots.delete(found.slot);
+    if (hidden) found.hidden = true;
     markCollectiveDirty();
     const state = lanternState(roomId);
     io.to('room:' + roomId).emit('lantern:update', state);
@@ -1297,3 +1349,4 @@ process.on('SIGINT', shutdown);
 process.on('SIGTERM', shutdown);
 process.on('uncaughtException', (e) => console.error('[gateway] uncaught:', e && (e.stack || e.message || e)));
 process.on('unhandledRejection', (e) => console.error('[gateway] unhandledRejection:', e && (e.stack || e.message || e)));
+

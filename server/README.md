@@ -99,12 +99,15 @@ npm start              # http://localhost:2567
 | 搬瓦 | `tile:add`、`tile:update` | 每殿累计，目标 1080 片；服务端限频 900ms |
 | 上香 | `incense:join`、`incense:leave`、`incense:update` | 每炷 20 秒，FIFO 队列；每秒结算并向同殿每个 socket 单独下发「我在第几位」 |
 | 奉茶 | `tea:give`、`tea:receive` | 25 拜换一杯，递给最近同修；服务端限频 3s，广播给同殿 |
+| 审核后台 | `GET /api/admin/ugc?room=<id>`、`POST /api/admin/ugc/<id>/(hide|restore|delete)` | 需 `ADMIN_TOKEN`；支持查看举报数、隐藏、恢复、删除，操作写入 `MODERATION_FILE` |
 | 调试 | `GET /api/collective?room=<id>` | 返回连灯 / 搬瓦 / 上香当前状态（不含个人 token） |
 
 - 客户端在「共修」面板中接入：连灯 24 格、搬瓦进度条、上香排队位置与 ETA。
 - 事件均校验 `socket.rooms` 是否已加入对应殿，并对心愿 / 法号做长度与控制字符过滤。
 - 连灯 / 搬瓦写入 `COLLECTIVE_FILE`（默认 `server/data/collective.json`，500ms 防抖落盘，重启恢复；原子 rename 防半截文件）；上香队列为瞬时状态不落盘。
 - 连灯作者凭匿名 `authorId` 可编辑 / 删除自己的灯；举报 3 位不同访客后全局隐藏；屏蔽作者为客户端本地偏好。
+- 3 人举报后条目保留为 `hidden=true`，作者/管理员可恢复；后台删除才真正释放灯位。
+- 审核日志默认写入 `server/data/moderation.jsonl`，可用 `MODERATION_FILE` 指向持久卷；验收脚本 `server/tests/admin-ugc-smoke.mjs`。
 - 空殿在最后一人离开 5 分钟后自动 `disconnect()` 回收，避免长期占用 worker；有人重新进入会取消回收定时器。
 - 验收脚本：`server/tests/collective-smoke.mjs`（Socket.io + REST + 编辑/删除/持久化/举报）。
 

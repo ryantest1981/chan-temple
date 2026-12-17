@@ -612,7 +612,8 @@ node tests\functional-smoke.mjs
 | --- | --- |
 | `server/tests/load-test.mjs` | 50 客户端 / 10s：`socketOk=50/50`、1 个房间、3832 次位置上报、0 错误、入殿 P50≈758ms / P95≈921ms |
 | `server/tests/collective-smoke.mjs` | 连灯 / 搬瓦 / 上香 / 奉茶 / 编辑删除 / 举报隐藏 / 临时 `COLLECTIVE_FILE` 持久化通过 |
-| 持久化 | `COLLECTIVE_FILE` 可配置；临时文件 + 原子 rename，避免半截 JSON |
+| `server/tests/admin-ugc-smoke.mjs` | 401 鉴权 / 列表 / 隐藏 / 恢复 / 删除全部通过；3 人举报后保留 `hidden=true` 供后台恢复 |
+| 持久化 | `COLLECTIVE_FILE` 可配置；临时文件 + 原子 rename；审核日志 `MODERATION_FILE` |
 
 ### 18.5 自动化与体验
 
