@@ -662,3 +662,43 @@ node tests\functional-smoke.mjs
 - GitHub Actions 不适合作为长期后端宿主：Job 结束即回收、无稳定 WebSocket 公网入口、无持久卷、单 Job 最长 6 小时。
 - 当前 Pages 仍为纯静态前端，`API_BASE` / `WS_BASE` 为空时显示「多人服务未连接」，走单机/离线。
 - 持久多人后端需部署到 Render / Railway / Fly.io / VPS 或 Cloudflare DO；配置 `PUBLIC_API_BASE` / `PUBLIC_WS_BASE` 后重新构建 Pages。
+
+## 20. 灰袍僧人形体 / 动作 / 韩式寺院场景（2026-12-17）
+
+### 20.1 变更
+
+| 项 | 实现 |
+| --- | --- |
+| 始终面朝前方 | player.rotation.y = playerYaw + Math.PI，行走时背对相机、面朝行进方向；移除原地转身逻辑 |
+| 灰袍僧人 | 三套 looks 僧袍色统一为中性灰（0x97a2ab / 0x929d9b / 0x8b837b），加冷色自发光抵消暖光偏色；光头 + 戒疤 3 行点 |
+| 真人轮廓 | 双段关节四肢（袖+前臂+手 / 裤+小腿+芒鞋）；肩球衔接；躯干收窄；坐下时裙摆/下摆收拢露膝 |
+| 盘坐 | 独立 seatedLegs 交叠双腿组（大腿外展 + 小腿内收交叉 + 芒鞋），sitT>.55 时替换站姿腿；膝上 lapCloth 袍布 |
+| 跪拜 | owHold 定格全拜姿态：髋部下压 0.58、大腿回折 0.95 rad、膝折 2.05 rad、躯干前倾；三揖时间轴保留 |
+| 上香 / 念珠 | 右手三炷香 + 香灰光点、胸前念珠环 + 10 珠；inc/ck 系数驱动双臂；互斥（合掌不上香、上香不拨珠） |
+| 场景复刻 | 山门双层屋脊 + 红漆门扇金门钉金门环 + 檐灯；石板山径纹理；月洞门后借景整体后推（天幕 / 落日 / 三远山 / 双层瓦顶）增强纵深；庭院石凳移出中央动线 |
+| 用户旅程 | hall ↔ out ↔ court ↔ zen ↔ pagoda 传送网；Pages 起始场景 out |
+
+### 20.2 验证
+
+| 脚本 | 结果 |
+| --- | --- |
+| 
+ode --check（内联 module） | 通过 |
+| 
+ode i18n/build.mjs --check | 676 keys · 575 used · 0 errors · 0 unused |
+| 	ests/run-all.mjs --with-network | 5/5 passed（functional / pagoda / panel 矩阵 / 24 语种 / 网络矩阵） |
+| 	ests/screenshot-baseline.mjs --update + compare-baseline.mjs | 10 张基线重采；比对 **10/10，差异 0%** |
+| 姿态截图 SIT / BOW / BEADS / INCENSE | 盘坐交叠腿、全拜、念珠合掌、上香持香均按预期呈现，无 pageErrors |
+| deploy/scripts/build-static.mjs（PUBLIC_START_AREA=out） | 构建成功 32 文件 / 2119 KB |
+| GitHub Pages | API 提交 971f6acb 已推送 main，触发 Pages 重建 |
+
+### 20.3 遗留
+
+- 室内暖光下僧袍仍偏暖灰；已用冷色自发光校正，极端色温设备可再微调。
+- 第三人称视角下正面动作（合掌 / 上香）主要靠手臂与道具轮廓辨识，如需特写可加动作镜头。
+
+## 20.4 月洞门借景修复（本轮）
+
+- 现象：圆门外露出矩形天幕，墙体缺口与圆门不匹配。
+- 处理：在门洞处新增 2.6m 见方的纸墙遮罩平面（同名 paperTex + 圆形 alphaMap 镂空），与墙体同材质受光；并把庭院暖光晕 sprite 缩小为太阳周围 1.15 倍光晕，消除矩形亮块。
+- 验证：	ests/screenshot-baseline.mjs 10 张无 pageErrors，compare-baseline 10/10 差异 0%；un-all --with-network 5/5；i18n 676 keys 0 错误。

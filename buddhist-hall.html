@@ -3654,6 +3654,18 @@ function init() {
     ], new THREE.MeshStandardMaterial({ color: 0x4a4a44, roughness: .9 })));
     const gateRing = new THREE.Mesh(new THREE.TorusGeometry(1.22, .11, 8, 36), M.stone);
     gateRing.position.set(0, 1.25, -6.18); g.add(gateRing);
+    /* 圆洞遮罩：把矩形墙洞补成圆形，避免圆门外露出矩形天幕 */
+    const holeAlpha = canvasTex(256, 256, (x, w, h) => {
+      x.fillStyle = '#ffffff'; x.fillRect(0, 0, w, h);
+      x.fillStyle = '#000000';
+      x.beginPath(); x.arc(w / 2, h / 2, w * .423, 0, 6.3); x.fill();
+    });
+    const mgMask = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.6),
+      new THREE.MeshStandardMaterial({
+        map: paperTex, color: 0xb9a98c, roughness: .95,
+        alphaMap: holeAlpha, transparent: true, alphaTest: .5, side: THREE.DoubleSide
+      }));
+    mgMask.position.set(0, 1.25, -6.34); g.add(mgMask);
     /* 月洞门后的借景小院：竹影、石灯、苔径，不再是一块平板 */
     const moonGarden = new THREE.Group();
     moonGarden.position.set(0, 0, -7.15);
@@ -3702,7 +3714,7 @@ function init() {
       map: glowTex, color: 0xffc27a, transparent: true, opacity: .5,
       blending: THREE.AdditiveBlending, depthWrite: false, fog: false
     }));
-    gardenGlow.scale.setScalar(2.2); gardenGlow.position.set(0, 1.4, -2.5); moonGarden.add(gardenGlow);
+    gardenGlow.scale.setScalar(1.15); gardenGlow.position.set(1.22, 2.16, -3.24); moonGarden.add(gardenGlow);
     addTiledEave(g, 0, 3.02, -6.1, 13.2, 1.15, 0);
 
     /* 石径 */
@@ -9654,6 +9666,9 @@ function init() {
 </script>
 </body>
 </html>
+
+
+
 
 
 
