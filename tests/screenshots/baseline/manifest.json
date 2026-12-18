@@ -1,57 +1,57 @@
 {
-  "generatedAt": "2026-12-17T01:10:26.929Z",
-  "url": "http://127.0.0.1:2691/",
+  "generatedAt": "2026-12-18T04:19:50.225Z",
+  "url": "http://127.0.0.1:2750/",
   "viewport": "390x844@3x",
   "files": [
     {
       "name": "01-hall",
-      "size": 797294,
-      "sha256": "ca3b6102f9dcc252"
+      "size": 759337,
+      "sha256": "fe65714a83feda5e"
     },
     {
       "name": "02-court",
-      "size": 744787,
-      "sha256": "63a0a288d0f7675d"
+      "size": 754268,
+      "sha256": "7d2bf78a170bceba"
     },
     {
       "name": "03-out",
-      "size": 677100,
-      "sha256": "407373c0099e32e7"
+      "size": 734605,
+      "sha256": "cbb1ac923f3e09d8"
     },
     {
       "name": "04-pagoda",
-      "size": 429638,
-      "sha256": "1a8c544444e5e496"
+      "size": 442796,
+      "sha256": "56125d95e1889191"
     },
     {
       "name": "05-more-collective",
-      "size": 342908,
-      "sha256": "624a701c76b366fd"
+      "size": 341486,
+      "sha256": "dbca2e8a9755c65f"
     },
     {
       "name": "06-more-sit",
-      "size": 275875,
-      "sha256": "5cfb8607553dd021"
+      "size": 275066,
+      "sha256": "9f4a8b9d44381344"
     },
     {
       "name": "07-more-map",
-      "size": 298482,
-      "sha256": "218e82f74cce216e"
+      "size": 298949,
+      "sha256": "b05fff733177dc53"
     },
     {
       "name": "08-more-settings",
-      "size": 283825,
-      "sha256": "c3fad9cae97fd2b9"
+      "size": 282828,
+      "sha256": "599c6c8658e1ae7d"
     },
     {
       "name": "09-legal",
-      "size": 618852,
-      "sha256": "4a47ab315dafdece"
+      "size": 613521,
+      "sha256": "e100b777142f7cb9"
     },
     {
       "name": "10-guide",
-      "size": 388844,
-      "sha256": "c81ebc3ba3e7e21f"
+      "size": 369836,
+      "sha256": "5e8186aa2814cc0b"
     }
   ]
 }

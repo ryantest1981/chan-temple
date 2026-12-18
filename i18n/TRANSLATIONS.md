@@ -108,7 +108,7 @@
 
 | key | zh | en | ja | ko |
 |---|---|---|---|---|
-| `hint.desktop` | WASD 移动 · 拖动旋转 · 滚轮缩放 · 点木鱼 / 念珠 / 上香 | WASD move · drag to orbit · wheel zoom · tap woodfish / beads / incense | WASD移動・ドラッグ回転・ホイール拡大・木魚/数珠/お香をタップ | WASD 이동 · 드래그 회전 · 휠 확대 · 목탁/염주/향 탭 |
+| `hint.desktop` | WASD / 方向键移动 · ←→ 转身 · 拖动旋转 · 滚轮缩放 | WASD / arrows move · ←→ turn · drag to orbit · wheel zoom | WASD / 矢印キー移動・←→ 旋回・ドラッグ回転・ホイール拡大 | WASD / 방향키 이동 · ←→ 회전 · 드래그 회전 · 휠 확대 |
 | `hint.joy.phone` | 摇杆 / 点地 · 双指缩放 · 底部仪式 | Joystick / tap ground · pinch zoom · rituals below | ジョイスティック/地面タップ・ピンチ拡大・下部の儀式 | 조이스틱/바닥 탭 · 두 손가락 확대 · 아래 의식 |
 | `hint.joy.tablet` | 摇杆或单指拖拽移动 · 双指缩放 · 底部仪式 | Joystick or one-finger drag · pinch zoom · rituals below | ジョイスティックか1本指ドラッグ・ピンチ拡大・下部の儀式 | 조이스틱 또는 한 손가락 드래그 · 두 손가락 확대 · 아래 의식 |
 | `hint.drag.phone` | 单指拖拽移动 · 双指缩放 · 点地行走 · 底部仪式 | One-finger drag to move · pinch zoom · tap to walk · rituals below | 1本指ドラッグ移動・ピンチ拡大・地面タップで歩行・下部の儀式 | 한 손가락 드래그 이동 · 두 손가락 확대 · 바닥 탭 보행 · 아래 의식 |
@@ -258,9 +258,9 @@
 | `look.panel.aria` | 选择沙弥形象 | Choose an avatar | 沙弥の姿を選ぶ | 스님 모습 고르기 |
 | `look.panel.title` | 选择沙弥形象 | Choose avatar | 姿を選ぶ | 모습 고르기 |
 | `look.note` | 形象偏好已保存在本机 | Your choice is saved on this device | 選択はこの端末に保存されます | 선택은 이 기기에 저장됩니다 |
-| `look.warm.name` | 暖阳沙弥 | Sunny Novice | 暖陽沙弥 | 따뜻한 사미 |
-| `look.warm.short` | 暖阳 | Sun | 暖陽 | 햇살 |
-| `look.warm.desc` | 褐衣芒鞋 · 晨钟暮鼓 | Brown robe, straw sandals · morning bell, evening drum | 褐衣と草鞋・朝鐘暮鼓 | 갈색 가사와 짚신 · 아침 종과 저녁 북 |
+| `look.warm.name` | 灰袍沙弥 | Grey Robe Novice | 灰袍沙弥 | 회색 가사 사미 |
+| `look.warm.short` | 灰袍 | Grey | 灰袍 | 회색 |
+| `look.warm.desc` | 灰色僧袍 · 芒鞋行禅 | Grey robe and straw sandals · walking meditation | 灰色の袍と草鞋・歩く禅 | 회색 가사와 짚신 · 걷는 선 |
 | `look.jade.name` | 青灯沙弥 | Lantern Novice | 青灯沙弥 | 청등 사미 |
 | `look.jade.short` | 青灯 | Lamp | 青灯 | 등불 |
 | `look.jade.desc` | 灰袍念珠 · 静守青灯 | Grey robe with beads · keeping the quiet lamp | 灰の袍と数珠・青灯を守る | 회색 가사와 염주 · 고요한 등불을 지킴 |
@@ -282,7 +282,7 @@
 | `area.go` | 前往 | Go | 行く | 이동 |
 | `area.hereTag` | 当前 | Here | 現在 | 현재 |
 | `area.atTag` | 所在 | You | 現在 | 현재 |
-| `area.note` | 禅房 / 庭院 / 户外为静修场景，暂不同步多人位置 | Zen Room / Courtyard / Terrace are solo retreats — multiplayer positions not synced | 禅房・中庭・屋外は静修シーン（多人同期なし） | 선방 / 안뜰 / 야외는 정수 공간, 멀티 위치는 동기화되지 않습니다 |
+| `area.note` | 五大场景均与同殿同修同步位置，切景后仍能看见彼此 | All five scenes sync positions with your hall — you can still see each other after switching | 五つのシーンすべてで同じ殿堂の仲間と位置を同期します | 다섯 장면 모두 같은 전각의 동료와 위치가 동기화됩니다 |
 | `area.hall.name` | 大雄宝殿 | Great Buddha Hall | 大雄宝殿 | 대웅보전 |
 | `area.hall.short` | 佛堂 | Hall | 仏堂 | 불당 |
 | `area.hall.title` | 禅 · 佛堂 | Zen · Hall | 禅・仏堂 | 선 · 불당 |

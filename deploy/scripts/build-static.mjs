@@ -11,6 +11,7 @@
      PUBLIC_WS_BASE    wss://api.example.com（默认由 API_BASE 推导）
      PUBLIC_ASSET_BASE ""（子路径 / CDN 前缀）
      PUBLIC_NET_MODE   do | colyseus
+     PUBLIC_START_AREA hall | out | zen | court | pagoda（默认 hall）
      PUBLIC_ANALYTICS  1 | 0
      BUILD_VERSION     自定义版本号（默认时间戳）
 
@@ -81,6 +82,7 @@ const ASSET_BASE = normalizeBase(process.env.PUBLIC_ASSET_BASE);
 // 默认 colyseus：即使没配后端，也能配合现有 Node 网关同源/跨域运行；DO 灰度时显式设 do
 const NET_MODE = (process.env.PUBLIC_NET_MODE || 'colyseus').toLowerCase() === 'do' ? 'do' : 'colyseus';
 const ANALYTICS = process.env.PUBLIC_ANALYTICS !== '0';
+const START_AREA = ['hall', 'zen', 'court', 'out', 'pagoda'].includes(process.env.PUBLIC_START_AREA) ? process.env.PUBLIC_START_AREA : 'hall';
 const VERSION = (process.env.BUILD_VERSION || new Date().toISOString().replace(/[-:TZ.]/g, '').slice(0, 14)).trim();
 
 /* ---------- 清空并创建 ---------- */
@@ -123,7 +125,7 @@ writeFile(path.join(OUT, 'sw.js'), sw);
 
 /* ---------- 3. 运行时配置 ---------- */
 const cfg = {
-  API_BASE, WS_BASE, ASSET_BASE, NET_MODE, ANALYTICS, BUILD_VERSION: VERSION
+  API_BASE, WS_BASE, ASSET_BASE, NET_MODE, START_AREA, ANALYTICS, BUILD_VERSION: VERSION
 };
 writeFile(
   path.join(OUT, 'runtime-config.js'),

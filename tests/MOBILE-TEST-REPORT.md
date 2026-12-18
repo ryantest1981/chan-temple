@@ -1,4 +1,4 @@
-﻿# 3D 佛堂 · 移动端专项兼容性测试报告
+# 3D 佛堂 · 移动端专项兼容性测试报告
 
 - 测试日期：2026-12-02
 - 被测页面：`buddhist-hall.html`（单文件页面，Three.js / 模型贴图均为本地 vendor + 程序化生成）
@@ -632,3 +632,115 @@ node tests\functional-smoke.mjs
 - 真机矩阵（iPhone Safari / Android WebView / iPad / 微信内置浏览器）仍需真机或云测执行。
 - Cloudflare DO 真实账号压测与多地域灰度未执行；当前结论仅覆盖本地 Node 网关。
 - 隐私政策 / 用户协议 / 非宗教声明仍需法务终审；四语文案建议母语者润色。
+
+---
+
+## 19. 初始户外 / 连续场景 / 人形角色 / 方向键（2026-12-17）
+
+### 19.1 变更
+
+| 项 | 实现 |
+| --- | --- |
+| 初始场景 | 新增 `START_AREA` 运行时配置；`build-static.mjs` 支持 `PUBLIC_START_AREA`；GitHub Pages 构建使用 `out`，本地/测试默认 `hall` |
+| 连续场景 | 户外山门 `z=-4.9` 设传送区进入佛堂；佛堂后门 `z=4.65` 返回户外；切换时写入目标场景出生点，避免来回弹跳 |
+| 人形角色 | 沙弥增加眼睛 / 鼻 / 嘴 / 手 / 鞋履与腰带；僧袍缩短露出腿部，髋部抬至 0.62 |
+| 方向键 | ↑↓ 前进 / 后退，←→ 原地转身（2.2 rad/s）；WASD 平移保留；修正前进轴反置（原 `-iy`） |
+| 控制提示 | `hint.desktop` 四语更新为 `WASD / 方向键移动 · ←→ 转身` |
+
+### 19.2 验证
+
+| 脚本 | 结果 |
+| --- | --- |
+| `tests/run-all.mjs --with-network` | 5/5 passed；functional / pagoda / panel 5 视口 / 24 语种设备矩阵 / 网络矩阵 |
+| `tests/screenshot-baseline.mjs` + `compare-baseline.mjs` | 刷新 10 张基线；`current` 比对 **10/10，差异 0%** |
+| CDP 键盘/传送实测 | ← 转身 `yaw 0.30 → 1.64`；户外 `out` 起点按 ↑ 5.2s 触发山门传送，进入 `hall` |
+| `server/tests/collective-smoke.mjs` | 连灯 / 搬瓦 / 上香 / 奉茶 / 举报隐藏 / 持久化通过 |
+| `server/tests/admin-ugc-smoke.mjs` | 401 / 列表 / 隐藏 / 恢复 / 删除通过（`ADMIN_TOKEN=test-admin`） |
+
+### 19.3 后端托管边界
+
+- GitHub Actions 不适合作为长期后端宿主：Job 结束即回收、无稳定 WebSocket 公网入口、无持久卷、单 Job 最长 6 小时。
+- 当前 Pages 仍为纯静态前端，`API_BASE` / `WS_BASE` 为空时显示「多人服务未连接」，走单机/离线。
+- 持久多人后端需部署到 Render / Railway / Fly.io / VPS 或 Cloudflare DO；配置 `PUBLIC_API_BASE` / `PUBLIC_WS_BASE` 后重新构建 Pages。
+
+## 20. 灰袍僧人形体 / 动作 / 韩式寺院场景（2026-12-17）
+
+### 20.1 变更
+
+| 项 | 实现 |
+| --- | --- |
+| 始终面朝前方 | player.rotation.y = playerYaw + Math.PI，行走时背对相机、面朝行进方向；移除原地转身逻辑 |
+| 灰袍僧人 | 三套 looks 僧袍色统一为中性灰（0x97a2ab / 0x929d9b / 0x8b837b），加冷色自发光抵消暖光偏色；光头 + 戒疤 3 行点 |
+| 真人轮廓 | 双段关节四肢（袖+前臂+手 / 裤+小腿+芒鞋）；肩球衔接；躯干收窄；坐下时裙摆/下摆收拢露膝 |
+| 盘坐 | 独立 seatedLegs 交叠双腿组（大腿外展 + 小腿内收交叉 + 芒鞋），sitT>.55 时替换站姿腿；膝上 lapCloth 袍布 |
+| 跪拜 | owHold 定格全拜姿态：髋部下压 0.58、大腿回折 0.95 rad、膝折 2.05 rad、躯干前倾；三揖时间轴保留 |
+| 上香 / 念珠 | 右手三炷香 + 香灰光点、胸前念珠环 + 10 珠；inc/ck 系数驱动双臂；互斥（合掌不上香、上香不拨珠） |
+| 场景复刻 | 山门双层屋脊 + 红漆门扇金门钉金门环 + 檐灯；石板山径纹理；月洞门后借景整体后推（天幕 / 落日 / 三远山 / 双层瓦顶）增强纵深；庭院石凳移出中央动线 |
+| 用户旅程 | hall ↔ out ↔ court ↔ zen ↔ pagoda 传送网；Pages 起始场景 out |
+
+### 20.2 验证
+
+| 脚本 | 结果 |
+| --- | --- |
+| 
+ode --check（内联 module） | 通过 |
+| 
+ode i18n/build.mjs --check | 676 keys · 575 used · 0 errors · 0 unused |
+| 	ests/run-all.mjs --with-network | 5/5 passed（functional / pagoda / panel 矩阵 / 24 语种 / 网络矩阵） |
+| 	ests/screenshot-baseline.mjs --update + compare-baseline.mjs | 10 张基线重采；比对 **10/10，差异 0%** |
+| 姿态截图 SIT / BOW / BEADS / INCENSE | 盘坐交叠腿、全拜、念珠合掌、上香持香均按预期呈现，无 pageErrors |
+| deploy/scripts/build-static.mjs（PUBLIC_START_AREA=out） | 构建成功 32 文件 / 2119 KB |
+| GitHub Pages | API 提交 971f6acb 已推送 main，触发 Pages 重建 |
+
+### 20.3 遗留
+
+- 室内暖光下僧袍仍偏暖灰；已用冷色自发光校正，极端色温设备可再微调。
+- 第三人称视角下正面动作（合掌 / 上香）主要靠手臂与道具轮廓辨识，如需特写可加动作镜头。
+
+## 20.4 月洞门借景修复（本轮）
+
+- 现象：圆门外露出矩形天幕，墙体缺口与圆门不匹配。
+- 处理：在门洞处新增 2.6m 见方的纸墙遮罩平面（同名 paperTex + 圆形 alphaMap 镂空），与墙体同材质受光；并把庭院暖光晕 sprite 缩小为太阳周围 1.15 倍光晕，消除矩形亮块。
+- 验证：	ests/screenshot-baseline.mjs 10 张无 pageErrors，compare-baseline 10/10 差异 0%；un-all --with-network 5/5；i18n 676 keys 0 错误。
+
+## 21. 场景放大 / 远景填充 / Cloudflare 持久托管（本轮）
+
+### 21.1 场景
+- 新增 pplyAreaScale：佛堂 1.25、禅房 1.10、庭院 1.55、塔院 1.50、户外 1.70；几何、边界、镜头、传送点、障碍、雾距同步缩放。
+- 新增 ddBackdrop：大地面 + 90~130 棵实例化树环 + 远山剪影；庭院 / 塔院 / 户外边界外不再出现空白，树冠与山脊自然过渡到雾中。
+- 月洞门远景天空改为黄昏渐变（暗蓝→暖橙），门外山脊 / 檐角 / 亮窗可见。
+- 调试：document.body.dataset.peers 暴露同殿在线人数，供自动化断言。
+
+### 21.2 自动化验证
+- 视觉基线重采 10 张，compare-baseline 10/10 差异 0%。
+- 	ests/run-all.mjs --with-network：functional / pagoda / panel-matrix（5 尺寸）/ device-language（24 组合）/ network（断网 / 3G）5/5 全绿。
+- 线上功能冒烟（https://chan-temple.pages.dev）：仪式、场景、语言、持久化全部通过，无 pageErrors。
+- 双客户端同殿测试：两端 peers = 1，依次切换禅房→庭院→塔院→户外→佛堂，ody.dataset.area 全部正确，WebGL 正常，控制台零错误。
+
+### 21.3 Cloudflare 部署
+- Worker + 4 个 Durable Object（Room / Registry / Lobby / Analytics）+ D1（chan_temple，WNAM）。
+- API：https://api.niumatribe.icu（自定义域，/health 200）。
+- 前端：https://chan-temple.pages.dev（NET_MODE=do，WSS 指向同域 API）。
+- WS 协议实测：welcome / peer:add / snap / lobby rooms:update 全部正常。
+
+### 21.4 五场景多人同步（新增）
+- 客户端 state 携带 `ar`（场景 id），DO 按场景独立兴趣过滤与快照（快照第 7 位为场景码）。
+- 服务端按场景校验坐标边界；切景首帧跳过瞬移限幅。
+- 远端模型仅在本场景可见，`body.dataset.peers` 统计当前场景同修。
+- 实测：单浏览器 + 原始 WS 同修，佛堂→禅房→庭院→塔院→户外→佛堂，每景 peers=1、零异常；同殿双浏览器同景 peers=1:1。
+- 分享链接 `?room=` 现会等待房间列表同步（最多 2.5s）再入殿，减少被分配到他殿。
+
+### 21.5 低端机性能（360×800，CPU 4×）
+- 佛堂 26 FPS / 庭院 26 / 户外 22 / 塔院 28，JS 堆 7~14 MB，无 pageErrors。
+- 户外因树环 + 远山最高开销，仍在可接受区间；如遇更弱设备可下调 `addBackdrop` 的 treeCount。
+
+### 21.6 庭院回廊
+- 庭院左侧新增石台 + 木柱 + 灰瓦单坡檐回廊（合并几何，3 次 draw），并加入矩形碰撞，左侧不可穿行。
+- 未影响月洞门、传送点与花树/池塘交互；视觉基线已重采，功能/塔院 smoke 通过。
+
+### 21.7 自定义域名上线
+- 通过 Edge（复制配置 + 远程调试）登录 Ryan_hoper 账号，在 DNS 面板新增：
+  `temple` CNAME → `chan-temple.pages.dev`（已代理）。
+- Pages 项目绑定 `temple.niumatribe.icu`，验证通过；`https://temple.niumatribe.icu/` 返回 200，`runtime-config.js` 指向 `api.niumatribe.icu`。
+- Worker CORS 已包含新域名；自定义域下五场景多人测试通过（每景 peers=1，零异常）。
+- 正式入口改为 `https://temple.niumatribe.icu`，`chan-temple.pages.dev` 继续可用。

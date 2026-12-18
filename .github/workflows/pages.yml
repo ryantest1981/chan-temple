@@ -32,7 +32,10 @@ jobs:
       - name: Build Pages static bundle
         env:
           PUBLIC_ASSET_BASE: /chan-temple
-          PUBLIC_NET_MODE: colyseus
+          PUBLIC_NET_MODE: do
+          PUBLIC_API_BASE: https://api.niumatribe.icu
+          PUBLIC_WS_BASE: wss://api.niumatribe.icu
+          PUBLIC_START_AREA: out
         run: node deploy/scripts/build-static.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
@@ -47,3 +50,4 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+

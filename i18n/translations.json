@@ -137,10 +137,10 @@
       "ko": "다시 불러오기"
     },
     "hint.desktop": {
-      "zh": "WASD 移动 · 拖动旋转 · 滚轮缩放 · 点木鱼 / 念珠 / 上香",
-      "en": "WASD move · drag to orbit · wheel zoom · tap woodfish / beads / incense",
-      "ja": "WASD移動・ドラッグ回転・ホイール拡大・木魚/数珠/お香をタップ",
-      "ko": "WASD 이동 · 드래그 회전 · 휠 확대 · 목탁/염주/향 탭"
+      "zh": "WASD / 方向键移动 · ←→ 转身 · 拖动旋转 · 滚轮缩放",
+      "en": "WASD / arrows move · ←→ turn · drag to orbit · wheel zoom",
+      "ja": "WASD / 矢印キー移動・←→ 旋回・ドラッグ回転・ホイール拡大",
+      "ko": "WASD / 방향키 이동 · ←→ 회전 · 드래그 회전 · 휠 확대"
     },
     "hint.joy.phone": {
       "zh": "摇杆 / 点地 · 双指缩放 · 底部仪式",
@@ -281,22 +281,22 @@
       "ko": "선택은 이 기기에 저장됩니다"
     },
     "look.warm.name": {
-      "zh": "暖阳沙弥",
-      "en": "Sunny Novice",
-      "ja": "暖陽沙弥",
-      "ko": "따뜻한 사미"
+      "zh": "灰袍沙弥",
+      "en": "Grey Robe Novice",
+      "ja": "灰袍沙弥",
+      "ko": "회색 가사 사미"
     },
     "look.warm.short": {
-      "zh": "暖阳",
-      "en": "Sun",
-      "ja": "暖陽",
-      "ko": "햇살"
+      "zh": "灰袍",
+      "en": "Grey",
+      "ja": "灰袍",
+      "ko": "회색"
     },
     "look.warm.desc": {
-      "zh": "褐衣芒鞋 · 晨钟暮鼓",
-      "en": "Brown robe, straw sandals · morning bell, evening drum",
-      "ja": "褐衣と草鞋・朝鐘暮鼓",
-      "ko": "갈색 가사와 짚신 · 아침 종과 저녁 북"
+      "zh": "灰色僧袍 · 芒鞋行禅",
+      "en": "Grey robe and straw sandals · walking meditation",
+      "ja": "灰色の袍と草鞋・歩く禅",
+      "ko": "회색 가사와 짚신 · 걷는 선"
     },
     "look.jade.name": {
       "zh": "青灯沙弥",
@@ -401,10 +401,10 @@
       "ko": "이미 여기 있습니다"
     },
     "area.note": {
-      "zh": "禅房 / 庭院 / 户外为静修场景，暂不同步多人位置",
-      "en": "Zen Room / Courtyard / Terrace are solo retreats — multiplayer positions not synced",
-      "ja": "禅房・中庭・屋外は静修シーン（多人同期なし）",
-      "ko": "선방 / 안뜰 / 야외는 정수 공간, 멀티 위치는 동기화되지 않습니다"
+      "zh": "五大场景均与同殿同修同步位置，切景后仍能看见彼此",
+      "en": "All five scenes sync positions with your hall — you can still see each other after switching",
+      "ja": "五つのシーンすべてで同じ殿堂の仲間と位置を同期します",
+      "ko": "다섯 장면 모두 같은 전각의 동료와 위치가 동기화됩니다"
     },
     "area.hall.name": {
       "zh": "大雄宝殿",
@@ -4080,3 +4080,4 @@
     }
   }
 }
+

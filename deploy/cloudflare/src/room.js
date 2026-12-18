@@ -10,6 +10,14 @@ import { json, num, safeText, clampInt } from './util.js';
 
 const ACTS = new Set(['idle', 'walk', 'bow', 'sit', 'knock', 'clasp', 'incense']);
 const ACT_CODE = { idle: 0, walk: 1, bow: 2, sit: 3, knock: 4, clasp: 5, incense: 6 };
+const AREA_IDS = ['hall', 'zen', 'court', 'out', 'pagoda'];
+const AREA_BOUNDS = {
+  hall: { x0: -6.9, x1: 6.9, z0: -6.3, z1: 6.3 },
+  zen: { x0: -3.6, x1: 3.6, z0: -3.6, z1: 3.6 },
+  court: { x0: -8.8, x1: 8.8, z0: -8.8, z1: 8.8 },
+  out: { x0: -15.0, x1: 15.0, z0: -13.9, z1: 13.9 },
+  pagoda: { x0: -9.3, x1: 9.3, z0: -9.3, z1: 9.3 }
+};
 const SPAWNS = [
   { x: -3.9, z: 3.4 }, { x: 3.9, z: 3.4 }, { x: -4.5, z: .5 }, { x: 4.5, z: .5 },
   { x: -3.2, z: -.5 }, { x: 3.2, z: -.5 }, { x: -.9, z: 2.6 }, { x: .9, z: 2.6 },
@@ -101,7 +109,7 @@ export class RoomDO {
       look: clampInt(q.get('look'), 0, 2, 0),
       device: q.get('device') === 'mobile' ? 'mobile' : 'desktop',
       sid: safeText(q.get('sid'), 40),
-      x: spawn.x, z: spawn.z, yaw: 0,
+      x: spawn.x, z: spawn.z, yaw: 0, area: 'hall',
       act: 'idle', moving: 0, actHold: '', actUntil: 0,
       lastMsg: 0, lastSnap: 0, lastEmpty: 0, stepAt: 0,
       ready: false
@@ -173,11 +181,15 @@ export class RoomDO {
     if (now - p.lastMsg < 40) return; // ≤25Hz
     p.lastMsg = now;
 
-    const nx = num(msg && msg.x, -5.6, 5.6, p.x);
-    const nz = num(msg && msg.z, -5.1, 5.1, p.z);
+    const area = AREA_IDS.includes(msg && msg.ar) ? msg.ar : p.area;
+    const changed = area !== p.area;
+    if (changed) p.area = area;
+    const b = AREA_BOUNDS[area] || AREA_BOUNDS.hall;
+    const nx = num(msg && msg.x, b.x0, b.x1, p.x);
+    const nz = num(msg && msg.z, b.z0, b.z1, p.z);
     const dtSec = Math.max(0.016, Math.min(2, (now - (p.stepAt || now - 50)) / 1000));
     const maxStep = 0.25 + dtSec * 3.2;
-    if (Math.hypot(nx - p.x, nz - p.z) <= maxStep) { p.x = nx; p.z = nz; }
+    if (changed || Math.hypot(nx - p.x, nz - p.z) <= maxStep) { p.x = nx; p.z = nz; }
     p.stepAt = now;
 
     p.yaw = num(msg && msg.yaw, -Math.PI * 4, Math.PI * 4, p.yaw);
@@ -224,6 +236,7 @@ export class RoomDO {
       const near = [];
       for (const q of this.players.values()) {
         if (q.id === p.id) continue;
+        if (q.area !== p.area) continue;
         const dx = q.x - p.x, dz = q.z - p.z;
         const d2 = dx * dx + dz * dz;
         if (d2 > radius * radius) continue;
@@ -231,7 +244,7 @@ export class RoomDO {
         near.push({
           d: d2,
           e: [q.id, Math.round(q.x * 100) / 100, Math.round(q.z * 100) / 100,
-            Math.round(q.yaw * 100) / 100, ACT_CODE[act] || 0, q.moving]
+            Math.round(q.yaw * 100) / 100, ACT_CODE[act] || 0, q.moving, AREA_IDS.indexOf(q.area)]
         });
       }
       near.sort((a, b) => a.d - b.d);
@@ -243,3 +256,4 @@ export class RoomDO {
     }
   }
 }
+

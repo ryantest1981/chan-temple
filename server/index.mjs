@@ -659,6 +659,7 @@ const httpServer = http.createServer((req, res) => {
         WS_BASE: process.env.PUBLIC_WS_BASE || '',
         ASSET_BASE: process.env.PUBLIC_ASSET_BASE || '',
         NET_MODE: process.env.PUBLIC_NET_MODE || 'colyseus',
+        START_AREA: process.env.PUBLIC_START_AREA || 'hall',
         ANALYTICS: process.env.PUBLIC_ANALYTICS !== '0',
         BUILD_VERSION: process.env.BUILD_VERSION || 'local'
       };
