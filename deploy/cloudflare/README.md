@@ -240,3 +240,5 @@ node deploy/scripts/build-static.mjs
 - 已配置 ALLOWED_ORIGINS：chan-temple.pages.dev / ryantest1981.github.io / localhost:5173
 - 自检：curl https://api.niumatribe.icu/health /api/capacity /api/rooms
 - 前端重发：PUBLIC_START_AREA=out PUBLIC_API_BASE=https://api.niumatribe.icu PUBLIC_WS_BASE=wss://api.niumatribe.icu PUBLIC_NET_MODE=do node deploy/scripts/build-static.mjs，然后 wrangler pages deploy dist --project-name chan-temple --branch main
+
+- 自定义域名（2026-12-18）：https://temple.niumatribe.icu（DNS: temple CNAME → chan-temple.pages.dev，已代理；Pages 已验证）

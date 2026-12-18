@@ -737,3 +737,10 @@ ode i18n/build.mjs --check | 676 keys · 575 used · 0 errors · 0 unused |
 ### 21.6 庭院回廊
 - 庭院左侧新增石台 + 木柱 + 灰瓦单坡檐回廊（合并几何，3 次 draw），并加入矩形碰撞，左侧不可穿行。
 - 未影响月洞门、传送点与花树/池塘交互；视觉基线已重采，功能/塔院 smoke 通过。
+
+### 21.7 自定义域名上线
+- 通过 Edge（复制配置 + 远程调试）登录 Ryan_hoper 账号，在 DNS 面板新增：
+  `temple` CNAME → `chan-temple.pages.dev`（已代理）。
+- Pages 项目绑定 `temple.niumatribe.icu`，验证通过；`https://temple.niumatribe.icu/` 返回 200，`runtime-config.js` 指向 `api.niumatribe.icu`。
+- Worker CORS 已包含新域名；自定义域下五场景多人测试通过（每景 peers=1，零异常）。
+- 正式入口改为 `https://temple.niumatribe.icu`，`chan-temple.pages.dev` 继续可用。
