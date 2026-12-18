@@ -3736,7 +3736,20 @@ function init() {
       { w: .46, h: .28, d: 12.4, x: -6.2, y: 2.82, z: 0 },
       { w: .46, h: .28, d: 12.4, x: 6.2, y: 2.82, z: 0 }
     ], new THREE.MeshStandardMaterial({ color: 0x4a4a44, roughness: .9 })));
-    const gateRing = new THREE.Mesh(new THREE.TorusGeometry(1.22, .11, 8, 36), M.stone);
+    /* 左侧回廊：石台、木柱、灰瓦单坡檐，补足韩式寺院层次 */
+    const corrWood = new THREE.MeshStandardMaterial({ color: 0x4a3320, roughness: .9 });
+    const corrRoof = new THREE.MeshStandardMaterial({ color: 0x3a3a34, roughness: .92 });
+    g.add(mergeBoxes([{ w: 1.35, h: .18, d: 11.8, x: -5.55, y: .09, z: 0 }], M.stone));
+    const corrCols = [];
+    for (let cz = -5.4; cz <= 5.41; cz += 1.8) corrCols.push({ w: .14, h: 2.5, d: .14, x: -5.0, y: 1.42, z: cz });
+    corrCols.push({ w: .14, h: 2.5, d: .14, x: -6.0, y: 1.42, z: -5.4 });
+    corrCols.push({ w: .14, h: 2.5, d: .14, x: -6.0, y: 1.42, z: 5.4 });
+    g.add(mergeBoxes(corrCols, corrWood, true));
+    g.add(mergeBoxes([
+      { w: .12, h: .12, d: 11.4, x: -5.0, y: 2.62, z: 0 },
+      { w: .12, h: .12, d: 11.4, x: -6.0, y: 2.62, z: 0 }
+    ], corrWood));
+    g.add(mergeBoxes([{ w: 1.6, h: .1, d: 12.0, x: -5.75, y: 3.02, z: 0, rz: .22 }], corrRoof));    const gateRing = new THREE.Mesh(new THREE.TorusGeometry(1.22, .11, 8, 36), M.stone);
     gateRing.position.set(0, 1.25, -6.18); g.add(gateRing);
     /* 圆洞遮罩：把矩形墙洞补成圆形，避免圆门外露出矩形天幕 */
     const holeAlpha = canvasTex(256, 256, (x, w, h) => {
@@ -4032,6 +4045,7 @@ function init() {
       blossomMat: blossom, blossomDarkMat: blossomDark,
       petalMats: petals.map((p) => p.s.material)
     };
+    obs.push({ type: 'rect', x0: -6.2, x1: -4.86, z0: -6.2, z1: 6.2 });
     obs.push({ type: 'circle', x: -3.2, z: -2.7, r: .55 });
     obs.push({ type: 'circle', x: 3.15, z: -2.45, r: 1.6 });
     obs.push({ type: 'circle', x: -4.9, z: 2.7, r: .3 });
