@@ -729,3 +729,7 @@ ode i18n/build.mjs --check | 676 keys · 575 used · 0 errors · 0 unused |
 - 远端模型仅在本场景可见，`body.dataset.peers` 统计当前场景同修。
 - 实测：单浏览器 + 原始 WS 同修，佛堂→禅房→庭院→塔院→户外→佛堂，每景 peers=1、零异常；同殿双浏览器同景 peers=1:1。
 - 分享链接 `?room=` 现会等待房间列表同步（最多 2.5s）再入殿，减少被分配到他殿。
+
+### 21.5 低端机性能（360×800，CPU 4×）
+- 佛堂 26 FPS / 庭院 26 / 户外 22 / 塔院 28，JS 堆 7~14 MB，无 pageErrors。
+- 户外因树环 + 远山最高开销，仍在可接受区间；如遇更弱设备可下调 `addBackdrop` 的 treeCount。
