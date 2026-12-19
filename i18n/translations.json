@@ -281,22 +281,22 @@
       "ko": "선택은 이 기기에 저장됩니다"
     },
     "look.warm.name": {
-      "zh": "灰袍沙弥",
-      "en": "Grey Robe Novice",
-      "ja": "灰袍沙弥",
-      "ko": "회색 가사 사미"
+      "zh": "山寺沙弥",
+      "en": "Temple Novice",
+      "ja": "山寺沙弥",
+      "ko": "산사 사미"
     },
     "look.warm.short": {
-      "zh": "灰袍",
-      "en": "Grey",
-      "ja": "灰袍",
-      "ko": "회색"
+      "zh": "沙弥",
+      "en": "Novice",
+      "ja": "沙弥",
+      "ko": "사미"
     },
     "look.warm.desc": {
-      "zh": "灰色僧袍 · 芒鞋行禅",
-      "en": "Grey robe and straw sandals · walking meditation",
-      "ja": "灰色の袍と草鞋・歩く禅",
-      "ko": "회색 가사와 짚신 · 걷는 선"
+      "zh": "淡青僧袍 · 芒鞋行禅",
+      "en": "Pale blue robe and straw sandals · walking meditation",
+      "ja": "淡青の袍と草鞋・歩く禅",
+      "ko": "옅푸른 가사와 짚신 · 걷는 선"
     },
     "look.jade.name": {
       "zh": "青灯沙弥",
@@ -311,10 +311,10 @@
       "ko": "등불"
     },
     "look.jade.desc": {
-      "zh": "灰袍念珠 · 静守青灯",
-      "en": "Grey robe with beads · keeping the quiet lamp",
-      "ja": "灰の袍と数珠・青灯を守る",
-      "ko": "회색 가사와 염주 · 고요한 등불을 지킴"
+      "zh": "淡青念珠 · 静守青灯",
+      "en": "Pale blue robe with beads · keeping the quiet lamp",
+      "ja": "淡青の袍と数珠・青灯を守る",
+      "ko": "옅푸른 가사와 염주 · 고요한 등불을 지킴"
     },
     "look.cinnabar.name": {
       "zh": "丹霞沙弥",
@@ -334,7 +334,18 @@
       "ja": "赭衣と斗笠・行脚の旅",
       "ko": "적갈색 가사와 삿갓 · 방랑의 길"
     },
-    "area.btn": {
+    "back.aria": {
+      "zh": "返回佛堂",
+      "en": "Back to hall",
+      "ja": "本堂へ戻る",
+      "ko": "법당으로 돌아가기"
+    },
+    "back.hall": {
+      "zh": "已在佛堂",
+      "en": "Already in the hall",
+      "ja": "すでに本堂にいます",
+      "ko": "이미 법당에 있습니다"
+    },    "area.btn": {
       "zh": "场景",
       "en": "Area",
       "ja": "場所",

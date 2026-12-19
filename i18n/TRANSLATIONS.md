@@ -4,7 +4,7 @@
 > 自动完成：校验（四语言齐全 / {占位符} 一致）→ 注入 `buddhist-hall.html` → 重新生成本文档与 `i18n/locales/*.json`。
 >
 > - 支持语言：zh / en / ja / ko（缺省回退：zh）
-> - 当前版本：v1 · 共 676 条
+> - 当前版本：v1 · 共 678 条
 > - 静态文案：HTML 元素加 `data-i18n="key"`（另有 `data-i18n-aria` / `data-i18n-ph` / `data-i18n-title` / `data-i18n-wish`）
 > - 动态文案：JS 里 `t('key', { 变量 })`，文案中用 `{变量}` 占位
 >
@@ -23,6 +23,7 @@
 - nick（4）
 - toast（96）
 - look（17）
+- back（2）
 - area（45）
 - areaLoad（7）
 - joy（3）
@@ -258,15 +259,22 @@
 | `look.panel.aria` | 选择沙弥形象 | Choose an avatar | 沙弥の姿を選ぶ | 스님 모습 고르기 |
 | `look.panel.title` | 选择沙弥形象 | Choose avatar | 姿を選ぶ | 모습 고르기 |
 | `look.note` | 形象偏好已保存在本机 | Your choice is saved on this device | 選択はこの端末に保存されます | 선택은 이 기기에 저장됩니다 |
-| `look.warm.name` | 灰袍沙弥 | Grey Robe Novice | 灰袍沙弥 | 회색 가사 사미 |
-| `look.warm.short` | 灰袍 | Grey | 灰袍 | 회색 |
-| `look.warm.desc` | 灰色僧袍 · 芒鞋行禅 | Grey robe and straw sandals · walking meditation | 灰色の袍と草鞋・歩く禅 | 회색 가사와 짚신 · 걷는 선 |
+| `look.warm.name` | 山寺沙弥 | Temple Novice | 山寺沙弥 | 산사 사미 |
+| `look.warm.short` | 沙弥 | Novice | 沙弥 | 사미 |
+| `look.warm.desc` | 淡青僧袍 · 芒鞋行禅 | Pale blue robe and straw sandals · walking meditation | 淡青の袍と草鞋・歩く禅 | 옅푸른 가사와 짚신 · 걷는 선 |
 | `look.jade.name` | 青灯沙弥 | Lantern Novice | 青灯沙弥 | 청등 사미 |
 | `look.jade.short` | 青灯 | Lamp | 青灯 | 등불 |
-| `look.jade.desc` | 灰袍念珠 · 静守青灯 | Grey robe with beads · keeping the quiet lamp | 灰の袍と数珠・青灯を守る | 회색 가사와 염주 · 고요한 등불을 지킴 |
+| `look.jade.desc` | 淡青念珠 · 静守青灯 | Pale blue robe with beads · keeping the quiet lamp | 淡青の袍と数珠・青灯を守る | 옅푸른 가사와 염주 · 고요한 등불을 지킴 |
 | `look.cinnabar.name` | 丹霞沙弥 | Cinnabar Novice | 丹霞沙弥 | 단하 사미 |
 | `look.cinnabar.short` | 丹霞 | Dawn | 丹霞 | 노을 |
 | `look.cinnabar.desc` | 赭衣斗笠 · 行脚云游 | Ochre robe and straw hat · wandering afar | 赭衣と斗笠・行脚の旅 | 적갈색 가사와 삿갓 · 방랑의 길 |
+
+## back
+
+| key | zh | en | ja | ko |
+|---|---|---|---|---|
+| `back.aria` | 返回佛堂 | Back to hall | 本堂へ戻る | 법당으로 돌아가기 |
+| `back.hall` | 已在佛堂 | Already in the hall | すでに本堂にいます | 이미 법당에 있습니다 |
 
 ## area
 
