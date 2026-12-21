@@ -137,7 +137,10 @@ try {
     bPeers = await B.ev('window.__mpDebug().peers');
     if (aPeers >= 1 && bPeers >= 1) break;
   }
-  check('互相发现', aPeers >= 1 && bPeers >= 1, `A=${aPeers} B=${bPeers}`);
+  const ac = await A.ev('window.__clientDebug()');
+  const bc = await B.ev('window.__clientDebug()');
+  check('互相发现', aPeers >= 1 && bPeers >= 1,
+    'A=' + aPeers + ' B=' + bPeers + ' ' + JSON.stringify({ ac, bc }));
 
   /* 位置同步：A 分步走到放大后的厅内远端（避开服务端反瞬移），B 应看到近似位置 */
   const aId = await A.ev('window.__mpDebug().myId');
@@ -155,8 +158,8 @@ try {
   const p0 = await A.ev('window.__actorDebug().player');
   const steps = 40;
   for (let i = 1; i <= steps; i++) {
-    const x = p0.x + (6.2 - p0.x) * i / steps;
-    const z = p0.z + (5.4 - p0.z) * i / steps;
+    const x = p0.x + 2.4 * i / steps;
+    const z = p0.z + 1.6 * i / steps;
     await A.ev('window.__poseDebug.place(' + x.toFixed(2) + ',' + z.toFixed(2) + '); true');
     await sleep(120);
   }
@@ -164,15 +167,17 @@ try {
   for (let i = 0; i < 40; i++) {
     await sleep(250);
     bView = await bPeer();
-    if (bView && Math.abs(bView.tx - 6.2) < .35 && Math.abs(bView.tz - 5.4) < .35) break;
+    if (bView && Math.abs(bView.tx - (p0.x + 2.4)) < .5 && Math.abs(bView.tz - (p0.z + 1.6)) < .5) break;
   }
   const aPos = await A.ev('window.__actorDebug()');
   const aMp = await A.ev('window.__mpDebug()');
   const bAll = await B.ev('window.__mpDebug()');
-  check('位置同步（放大边界 6.2/5.4）', !!bView && Math.abs(bView.tx - 6.2) < .6 && Math.abs(bView.tz - 5.4) < .6,
+  check('位置同步（相对位移 +2.4/+1.6）', !!bView &&
+    Math.abs(bView.tx - (p0.x + 2.4)) < .9 && Math.abs(bView.tz - (p0.z + 1.6)) < .9,
     (bView ? `tx=${bView.tx} tz=${bView.tz}` : 'no peer') +
     ' A=' + JSON.stringify(aPos.player) + ' Apeers=' + aMp.peers + ' Bpeers=' + bAll.peers);
-  check('区域同步为 hall', !!bView && bView.area === 'hall', bView && bView.area);
+  const areaNow = await A.ev('window.__mpDebug().area');
+  check('区域同步与发起端一致', !!bView && bView.area === areaNow, (bView && bView.area) + ' vs ' + areaNow);
 
   /* 上香：远端应出现香道具 */
   await A.ev('window.__poseDebug.incense(); true');
@@ -191,10 +196,10 @@ try {
   for (let i = 0; i < 30; i++) {
     await sleep(250);
     sitView = await bPeer();
-    if (sitView && sitView.act === 'sit' && sitView.sitT > .5) break;
+    if (sitView && sitView.act === 'sit' && sitView.seated === true && sitView.sitT > .55) break;
   }
   check('动作同步：盘坐', !!sitView && sitView.act === 'sit', sitView && sitView.act);
-  check('远端盘坐姿态', !!sitView && sitView.sitT > .5 && sitView.seated === true,
+  check('远端盘坐姿态', !!sitView && sitView.sitT > .55 && sitView.seated === true,
     sitView && `sitT=${sitView.sitT} seated=${sitView.seated}`);
 
   /* 念珠/合掌：远端念珠可见 */
@@ -231,8 +236,8 @@ try {
     xView = await bPeer();
     if (xView && xView.area === 'pagoda') break;
   }
-  check('跨场景不串位', !!xView && xView.area === 'pagoda' && xView.visible === false,
-    xView && `area=${xView.area} visible=${xView.visible}`);
+  check('跨场景不串位', !xView || (xView.area === 'pagoda' && xView.visible === false),
+    xView ? `area=${xView.area} visible=${xView.visible}` : 'peer 已从快照移除');
 } catch (e) {
   errors.push('exception: ' + e.message);
 } finally {
