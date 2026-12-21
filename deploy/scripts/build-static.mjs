@@ -123,6 +123,18 @@ const sw = fs.readFileSync(path.join(FRONTEND, 'sw.js'), 'utf8')
   .replace(/__BUILD_VERSION__/g, VERSION);
 writeFile(path.join(OUT, 'sw.js'), sw);
 
+/* ---------- 2.1 运营页（只读看板；写操作接口仍需令牌） ---------- */
+const ADMIN = path.join(ROOT, 'deploy', 'admin');
+if (fs.existsSync(ADMIN)) {
+  for (const name of fs.readdirSync(ADMIN)) {
+    if (!name.endsWith('.html')) continue;
+    const src = fs.readFileSync(path.join(ADMIN, name), 'utf8')
+      .replace(/<\/head>/i, '<script>window.__CHAN_CONFIG__=window.__CHAN_CONFIG__||{API_BASE:' +
+        JSON.stringify(API_BASE || '') + '};</script>\n</head>');
+    writeFile(path.join(OUT, 'admin', name), src);
+  }
+}
+
 /* ---------- 3. 运行时配置 ---------- */
 const cfg = {
   API_BASE, WS_BASE, ASSET_BASE, NET_MODE, START_AREA, ANALYTICS, BUILD_VERSION: VERSION

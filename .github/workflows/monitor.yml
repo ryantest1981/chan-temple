@@ -1,0 +1,85 @@
+name: Cloud Monitor
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      API: https://api.niumatribe.icu
+    steps:
+      - name: Health probe
+        id: health
+        run: |
+          set -e
+          code=$(curl -sS -o health.json -w '%{http_code}' --max-time 20 "$API/health" || echo 000)
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          cat health.json || true
+          if [ "$code" != "200" ]; then
+            echo "::error::/health HTTP $code"
+            echo "failed=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Metrics probe
+        id: metrics
+        run: |
+          code=$(curl -sS -o metrics.txt -w '%{http_code}' --max-time 20 "$API/metrics" || echo 000)
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if [ "$code" != "200" ]; then
+            echo "::error::/metrics HTTP $code"
+            echo "failed=1" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          val() { awk -v k="$1" '$1 ~ "^"k"(\\{|$)" {print $NF; exit}' metrics.txt; }
+          crash=$(val chan_crash_rate)
+          load95=$(val chan_load_p95_ms)
+          fps50=$(val chan_fps_p50)
+          rooms=$(val chan_rooms_current)
+          maxrooms=$(val chan_rooms_max)
+          echo "crash=$crash load95=$load95 fps50=$fps50 rooms=$rooms/$maxrooms"
+          fail=0
+          awk -v v="$crash" 'BEGIN{exit !(v>0.01)}' && { echo "::error::崩溃率 $crash > 1%"; fail=1; }
+          awk -v v="$load95" 'BEGIN{exit !(v>3000)}' && { echo "::error::加载 P95 ${load95}ms > 3000ms"; fail=1; }
+          awk -v v="$fps50" 'BEGIN{exit !(v>0 && v<25)}' && { echo "::error::帧率 P50 $fps50 < 25"; fail=1; }
+          if [ -n "$maxrooms" ] && [ "$maxrooms" != "0" ] && awk -v a="$rooms" -v b="$maxrooms" 'BEGIN{exit !(a>=b)}'; then
+            echo "::error::房间数 $rooms 已达上限 $maxrooms"
+            fail=1
+          fi
+          echo "failed=$fail" >> "$GITHUB_OUTPUT"
+          exit "$fail"
+
+      - name: Open or update issue on failure
+        if: failure() || steps.health.outputs.failed == '1' || steps.metrics.outputs.failed == '1'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const title = '云端监控告警：接口或指标异常';
+            const run = `${context.serverUrl}/${context.repo.owner}/${context.repo.repo}/actions/runs/${context.runId}`;
+            const body = [
+              `- 时间：${new Date().toISOString()}`,
+              `- 运行：${run}`,
+              '- 阈值：/health 非 200；崩溃率 >1%；加载 P95 >3000ms；FPS P50 <25；房间数达上限',
+              '',
+              '请按 `deploy/OPS-RUNBOOK.md` 排查；恢复后关闭本 issue。'
+            ].join('\n');
+            const { data } = await github.rest.issues.listForRepo({
+              owner: context.repo.owner, repo: context.repo.repo, state: 'open', labels: 'monitor'
+            });
+            const hit = data.find((i) => i.title === title);
+            if (hit) {
+              await github.rest.issues.createComment({
+                owner: context.repo.owner, repo: context.repo.repo, issue_number: hit.number, body
+              });
+            } else {
+              await github.rest.issues.create({
+                owner: context.repo.owner, repo: context.repo.repo, title, body, labels: ['monitor']
+              });
+            }

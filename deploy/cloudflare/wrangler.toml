@@ -59,7 +59,7 @@ ENVIRONMENT = "production"
 ALLOWED_ORIGINS = "https://chan-temple.pages.dev,https://temple.niumatribe.icu,https://ryantest1981.github.io,http://localhost:5173,http://127.0.0.1:2740"
 MAX_ROOMS = "100"
 ROOM_CAPACITY = "100"
-BUILD_VERSION = "2026.12.17"
+BUILD_VERSION = "2026.12.21"
 
 # ---------------------------------------------------------------------
 # Secrets（不要写在此文件）：

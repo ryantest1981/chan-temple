@@ -159,6 +159,56 @@ async function handleApi(request, env, ctx, url) {
     return json(s);
   }
 
+  if (p === '/metrics') {
+    const [res, cap] = await Promise.all([
+      analytics(env).fetch('https://analytics/summary'),
+      registryJson(env, '/capacity').catch(() => ({}))
+    ]);
+    const s = await res.json();
+    const dev = s.byDevice || {};
+    const lines = [
+      '# HELP chan_online_current 当前在线人数',
+      '# TYPE chan_online_current gauge',
+      'chan_online_current ' + (cap.online || 0),
+      '# HELP chan_rooms_current 当前房间数',
+      '# TYPE chan_rooms_current gauge',
+      'chan_rooms_current ' + (cap.rooms || 0),
+      '# HELP chan_rooms_max 房间上限',
+      '# TYPE chan_rooms_max gauge',
+      'chan_rooms_max ' + (cap.maxRooms || 0),
+      '# HELP chan_capacity_limit 席位上限',
+      '# TYPE chan_capacity_limit gauge',
+      'chan_capacity_limit ' + (cap.limit || 0),
+      '# HELP chan_sessions_total 会话数',
+      '# TYPE chan_sessions_total gauge',
+      'chan_sessions_total ' + (s.sessions || 0),
+      '# HELP chan_crash_rate 崩溃率',
+      '# TYPE chan_crash_rate gauge',
+      'chan_crash_rate ' + (s.crashRate || 0),
+      '# HELP chan_fps_p50 帧率 P50',
+      '# TYPE chan_fps_p50 gauge',
+      'chan_fps_p50 ' + (s.fpsP50 || 0),
+      '# HELP chan_fps_p95 帧率 P95',
+      '# TYPE chan_fps_p95 gauge',
+      'chan_fps_p95 ' + (s.fpsP95 || 0),
+      '# HELP chan_load_p50_ms 首屏 P50（毫秒）',
+      '# TYPE chan_load_p50_ms gauge',
+      'chan_load_p50_ms ' + (s.loadP50 || 0),
+      '# HELP chan_load_p95_ms 首屏 P95（毫秒）',
+      '# TYPE chan_load_p95_ms gauge',
+      'chan_load_p95_ms ' + (s.loadP95 || 0),
+      '# HELP chan_sessions_by_device 按设备会话数',
+      '# TYPE chan_sessions_by_device gauge',
+      'chan_sessions_by_device{device="mobile"} ' + (dev.mobile || 0),
+      'chan_sessions_by_device{device="tablet"} ' + (dev.tablet || 0),
+      'chan_sessions_by_device{device="desktop"} ' + (dev.desktop || 0),
+      ''
+    ];
+    return new Response(lines.join('\n'), {
+      headers: { 'content-type': 'text/plain; version=0.0.4; charset=utf-8', 'cache-control': 'no-store' }
+    });
+  }
+
   if (p === '/api/admin/stats' && request.method === 'GET') {
     if (!env.ADMIN_TOKEN || request.headers.get('Authorization') !== 'Bearer ' + env.ADMIN_TOKEN) {
       return json({ ok: false, error: 'unauthorized' }, 401);

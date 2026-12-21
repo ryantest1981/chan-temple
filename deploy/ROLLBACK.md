@@ -87,5 +87,33 @@ node tests/rollback-drill.mjs
 | 日期 | 环境 | 触发原因 | 回滚版本 | 耗时 | 冒烟结果 | 记录人 |
 | --- | --- | --- | --- | --- | --- | --- |
 | 2026-12-20 | 本地静态演练 | 演练 | rollback-a-* | 154 ms | 通过 | DevEco Code |
+| 2026-12-21 | GitHub Pages | 演练 | 旧 Pages 运行重跑 | 9 s / 73 s | 通过（旧→新校验） | DevEco Code |
 
 > staging 演练需在真实平台执行后补充一行，并保留平台操作截图。
+
+
+## 7. 云端演练（GitHub Pages，2026-12-21）
+
+GitHub Pages 的部署是「工作流产物 + 不可变部署」，回滚 = 重跑旧版本的工作流（等价于重新 promote 旧构建）。
+
+```bash
+# 1) 列出 Pages 部署运行
+gh run list --repo <owner>/<repo> --workflow pages.yml --limit 5
+
+# 2) 回滚：重跑上一个成功版本（例：旧运行 50257117008）
+gh run rerun 50257117008 --repo <owner>/<repo>
+
+# 3) 前滚：重跑最新版本工作流
+gh run rerun 50721967270 --repo <owner>/<repo>
+```
+
+实测（2026-12-21，main 分支）：
+
+| 动作 | 耗时 | 校验 |
+| --- | --- | --- |
+| 旧版本重新部署（回滚） | 约 9 s 生效 | 页面不含新版标记（`生效日期`）→ 已回到旧版 |
+| 最新版本重新部署（前滚恢复） | 约 73 s（含构建） | 页面含 `生效日期` → 恢复新版 |
+
+结论：云端回滚 ≤5 分钟可满足；前端 Service Worker 若已缓存旧资源，回滚后建议用户刷新一次（SW 版本号随构建变化，会自动更新）。
+
+> 注意：`github-pages` 环境只允许 `main` 分支部署；非 main 分支的工作流会被环境规则拒绝（`Branch ... is not allowed to deploy`）。
