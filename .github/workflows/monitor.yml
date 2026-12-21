@@ -45,7 +45,7 @@ jobs:
           rooms=$(val chan_rooms_current)
           maxrooms=$(val chan_rooms_max)
           sessions=$(val chan_sessions_total)
-          mobile=$(awk '$1 ~ "^chan_sessions_by_device\\{device=\\"mobile\\"\\}" {print $NF}' metrics.txt)
+          mobile=$(grep '^chan_sessions_by_device{device="mobile"}' metrics.txt | awk '{print $2}')
           echo "crash=$crash load95=$load95 fps50=$fps50 rooms=$rooms/$maxrooms sessions=$sessions mobile=$mobile"
           fail=0
           if [ "${sessions:-0}" -ge 10 ]; then
