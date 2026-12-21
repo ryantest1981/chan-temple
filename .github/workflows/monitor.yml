@@ -44,11 +44,17 @@ jobs:
           fps50=$(val chan_fps_p50)
           rooms=$(val chan_rooms_current)
           maxrooms=$(val chan_rooms_max)
-          echo "crash=$crash load95=$load95 fps50=$fps50 rooms=$rooms/$maxrooms"
+          sessions=$(val chan_sessions_total)
+          mobile=$(awk '$1 ~ "^chan_sessions_by_device\\{device=\\"mobile\\"\\}" {print $NF}' metrics.txt)
+          echo "crash=$crash load95=$load95 fps50=$fps50 rooms=$rooms/$maxrooms sessions=$sessions mobile=$mobile"
           fail=0
-          awk -v v="$crash" 'BEGIN{exit !(v>0.01)}' && { echo "::error::崩溃率 $crash > 1%"; fail=1; }
-          awk -v v="$load95" 'BEGIN{exit !(v>3000)}' && { echo "::error::加载 P95 ${load95}ms > 3000ms"; fail=1; }
-          awk -v v="$fps50" 'BEGIN{exit !(v>0 && v<25)}' && { echo "::error::帧率 P50 $fps50 < 25"; fail=1; }
+          if [ "${sessions:-0}" -ge 10 ]; then
+            awk -v v="$crash" 'BEGIN{exit !(v>0.01)}' && { echo "::error::崩溃率 $crash > 1%"; fail=1; }
+            awk -v v="$load95" 'BEGIN{exit !(v>3000)}' && { echo "::error::加载 P95 ${load95}ms > 3000ms"; fail=1; }
+            awk -v v="$fps50" -v m="${mobile:-0}" 'BEGIN{exit !(m>0 && v>0 && v<25)}' && { echo "::error::手机会话帧率 P50 $fps50 < 25"; fail=1; }
+          else
+            echo "样本不足（sessions=$sessions < 10），仅检查可达性与容量"
+          fi
           if [ -n "$maxrooms" ] && [ "$maxrooms" != "0" ] && awk -v a="$rooms" -v b="$maxrooms" 'BEGIN{exit !(a>=b)}'; then
             echo "::error::房间数 $rooms 已达上限 $maxrooms"
             fail=1
