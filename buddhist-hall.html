@@ -6131,6 +6131,88 @@ function init() {
     state = ST.BOW;
   }
 
+  /* ---- 上香礼：站起 → 面向佛像 → 三鞠躬 → 走到香炉 → 插香 ---- */
+  const INCENSE_SPOT = { x: 0, z: -1.42 };
+  const incenseRite = { active: false, t: 0, phase: 'turn', bows: 0, burnt: 0 };
+  function offeredStickGroup() {
+    let grp = table.getObjectByName('offeredSticks');
+    if (!grp) { grp = new THREE.Group(); grp.name = 'offeredSticks'; table.add(grp); }
+    return grp;
+  }
+  function placeOfferedIncense() {
+    const grp = offeredStickGroup();
+    if (grp.children.length >= 12) return;
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(.008, .008, .30, 5), M.darkWood);
+    m.position.set((Math.random() - .5) * .10, 1.02, (Math.random() - .5) * .08);
+    m.rotation.z = (Math.random() - .5) * .22;
+    m.rotation.x = (Math.random() - .5) * .18;
+    grp.add(m);
+  }
+  function startIncenseRite() {
+    if (incenseRite.active) return;
+    standUp();
+    bow.active = false; bowHold = 0; moveTarget = null; pendingBow = false;
+    vel.set(0, 0, 0);
+    incenseRite.active = true; incenseRite.t = 0; incenseRite.phase = 'turn';
+    incenseRite.bows = 0; incenseRite.burnt = 0;
+    toast(t('toast.bowLight'), 2200);
+  }
+  function updateIncenseRite(dt) {
+    const r = incenseRite;
+    r.t += dt;
+    vel.set(0, 0, 0);
+    const targetYaw = Math.atan2(-playerPos.x, -2.4 - playerPos.z);
+    if (r.phase === 'turn') {
+      playerYaw += shortAngle((targetYaw - Math.PI) - playerYaw) * (1 - Math.exp(-9 * dt));
+      if (r.t > .65) { r.phase = 'bows'; r.t = 0; }
+    } else if (r.phase === 'bows') {
+      const CYC = 1.15;
+      const u = Math.min(r.t / CYC, 1);
+      const lean = u < .55 ? u / .55 : (1 - (u - .55) / .45 * .98);
+      bowLean = clamp(lean, 0, 1) * .95;
+      const done = Math.floor(r.t / CYC);
+      if (done > r.bows) {
+        r.bows = done;
+        playChime(); vibrate(10);
+      }
+      if (r.t >= CYC * 3) { r.phase = 'approach'; r.t = 0; bowLean = 0; }
+    } else if (r.phase === 'approach') {
+      const dx = INCENSE_SPOT.x - playerPos.x, dz = INCENSE_SPOT.z - playerPos.z;
+      const d = Math.hypot(dx, dz);
+      if (d > .10) {
+        const step = Math.min(1.25, d * 4) * dt;
+        playerPos.x += dx / d * step;
+        playerPos.z += dz / d * step;
+        playerYaw += shortAngle((Math.atan2(dx, dz) - Math.PI) - playerYaw) * (1 - Math.exp(-8 * dt));
+      }
+      if (d <= .12 || r.t > 4.5) { r.phase = 'insert'; r.t = 0; }
+    } else if (r.phase === 'insert') {
+      playerYaw += shortAngle((targetYaw - Math.PI) - playerYaw) * (1 - Math.exp(-8 * dt));
+      bowLean = damp(bowLean, .52, 8, dt);
+      mpIncenseT = 1.2;
+      if (r.t > .55 && r.burnt === 0) {
+        r.burnt = 1;
+        incenseCount++;
+        offlineAdd('incense');
+        placeOfferedIncense();
+        incenseBoost = 6.5;
+        for (const b of burstData) { b.t = 0; b.delay = Math.random() * .5; b.seed = Math.random() * 6.28; b.s.material.opacity = 0; }
+        smokeGroup.visible = true;
+        playChime(); vibrate(18);
+        refreshRitualHud(); pulseBtn('btnIncense');
+      }
+      if (r.t > 1.35) { r.phase = 'settle'; r.t = 0; }
+    } else if (r.phase === 'settle') {
+      bowLean = damp(bowLean, 0, 7, dt);
+      mpIncenseT = Math.max(0, mpIncenseT - dt * .8);
+      if (r.t > .55) {
+        r.active = false;
+        state = ST.IDLE;
+        toast(t('toast.incense'), 2400);
+      }
+    }
+  }
+
   /* =====================================================================
      4.11b 仪式交互：木鱼 / 念珠 / 上香 / 诵经 + 特写相机
      ===================================================================== */
@@ -6378,7 +6460,7 @@ function init() {
 
   /* ---- 仪式状态与计数 ---- */
   let woodCount = 0, beadCount = 0, incenseCount = 0;
-  let knockAnim = 0;
+  let knockAnim = 0, bellAnimT = 0;
   /* 离线修行记录：无多人房间时本地累计（localStorage），进入房间后一次性同步 */
   const OFFLINE_KEY = 'chan_offline_v1';
   let offlineStats = (() => {
@@ -6438,17 +6520,9 @@ function init() {
     refreshRitualHud(); pulseBtn('btnBeads');
   }
   function offerIncense() {
-    incenseCount++; incenseBoost = 6.5;
-    offlineAdd('incense');
-    mpIncenseT = 1.5; mpClaspT = 0; // 同步给他人（多人段每帧衰减）
-    for (const b of burstData) { b.t = 0; b.delay = Math.random() * .5; b.seed = Math.random() * 6.28; b.s.material.opacity = 0; }
-    for (const p of smokeData) p.t = Math.random() * .35;
-    smokeGroup.visible = true;
-    playChime(); vibrate(18);
-    turnToward(0, -2.4);
-    if (!bow.active && Math.hypot(playerPos.x - BOW_POINT.x, playerPos.z - BOW_POINT.z) < 2.2) beginBow();
-    toast(t('toast.incense'));
-    refreshRitualHud(); pulseBtn('btnIncense');
+    if (curArea.id !== 'hall') { toast(t('toast.incense.fail')); return; }
+    if (incenseRite.active) return;
+    startIncenseRite();
   }
 
   /* ---- 念珠特写相机（轨道中心切换） ---- */
@@ -6615,6 +6689,7 @@ function init() {
 
   // 状态机（步行 / 落座 / 鞠躬）
   function updateState(dt, moving) {
+    if (incenseRite.active) { updateIncenseRite(dt); state = ST.IDLE; return; }
     sitCooldown = Math.max(0, sitCooldown - dt);
     if (bow.active && (moving || moveTarget)) { // 鞠躬可被移动打断
       bow.active = false; pendingBow = false; state = ST.IDLE;
@@ -7085,6 +7160,21 @@ function init() {
     mala.position.set(0, .30, .24);
     mala.add(new THREE.Mesh(new THREE.TorusGeometry(.085, .011, 5, 14), M.bronze));
     mala.visible = false; torso.add(mala);
+    const cup = new THREE.Group();
+    cup.position.set(-.24, .50, .27);
+    const cupBody = new THREE.Mesh(new THREE.CylinderGeometry(.055, .042, .075, 10), M.cloth || robeM);
+    cup.add(cupBody);
+    const cupHandle = new THREE.Mesh(new THREE.TorusGeometry(.032, .009, 5, 10), robeM);
+    cupHandle.rotation.y = Math.PI / 2; cupHandle.position.set(.055, 0, 0);
+    cup.add(cupHandle);
+    cup.visible = false; torso.add(cup);
+    if (!LOW_DETAIL) { // 近看时的眼部细节（远端）
+      const eyeMat = new THREE.MeshStandardMaterial({ color: 0x2a1a12, roughness: .9 });
+      for (const s of [-1, 1]) {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(.012, 6, 5), eyeMat);
+        eye.position.set(s * .05, .028, .152); head.add(eye);
+      }
+    }
 
     const tag = makeNameTag(meta.name);
     tag.position.y = 1.95; root.add(tag);
@@ -7092,7 +7182,7 @@ function init() {
     root.traverse((o) => { o.castShadow = false; o.receiveShadow = false; });
     const r = {
       id: meta.id, root, torso, lower, armL, armR, elbowL, elbowR, head,
-      legLp, legRp, kneeLr, kneeRr, seated, lap, incense, mala, tag, robe, collar,
+      legLp, legRp, kneeLr, kneeRr, seated, lap, incense, mala, cup, tag, robe, collar,
       tx: null, tz: null, tyaw: 0,
       tact: 'idle', ptact: 'idle', tactAt: performance.now(), tmoving: 0,
       sitT: 0, phase: Math.random() * 6.28, blend: 0, lastSeen: performance.now(), hidden: false
@@ -7124,7 +7214,7 @@ function init() {
   }
 
   /* —— 快照应用与远端动画 —— */
-  const ACT_NAMES = ['idle', 'walk', 'bow', 'sit', 'knock', 'clasp', 'incense', 'beads', 'chant'];
+  const ACT_NAMES = ['idle', 'walk', 'bow', 'sit', 'knock', 'clasp', 'incense', 'beads', 'chant', 'bell', 'sutra', 'tea'];
   function onSnap(snap) {
     if (!snap || !Array.isArray(snap.p)) return;
     const now = performance.now();
@@ -7140,7 +7230,10 @@ function init() {
       r.tx = e[1]; r.tz = e[2]; r.tyaw = e[3];
       if (r.firstSnap !== true) { r.firstSnap = true; r.root.position.set(e[1], 0, e[2]); }
       r.tact = ACT_NAMES[e[4]] || 'idle';
-      if (r.tact !== r.ptact) { r.ptact = r.tact; r.tactAt = now; }
+      if (r.tact !== r.ptact) {
+        r.ptact = r.tact;
+        r.tactAt = now - (Number(e[7]) || 0); // 相位对齐：动作进度随快照下发
+      }
       r.tmoving = e[5] ? 1 : 0;
       r.tarea = AREA_IDS[e[6]] || 'hall';
       r.lastSeen = now;
@@ -7224,6 +7317,18 @@ function init() {
     r.incense.visible = inc > .04;
     r.mala.visible = clasp > .08;
     if (r.mala.visible) r.mala.rotation.z = Math.sin(t * 2.6) * .12;
+    const bellAct = r.tact === 'bell';
+    const sutraAct = r.tact === 'sutra';
+    const teaAct = r.tact === 'tea';
+    if (bellAct) { r.armR.rotation.x = -2.05; r.armR.rotation.z = -.22; r.elbowR.rotation.x = -.55; }
+    if (teaAct) { r.armR.rotation.x = -.85; r.armR.rotation.z = -.4; r.elbowR.rotation.x = -1.15; }
+    if (sutraAct) {
+      r.armL.rotation.x = -1.25; r.armR.rotation.x = -1.25;
+      r.armL.rotation.z = .32; r.armR.rotation.z = -.32;
+      r.elbowL.rotation.x = -1.05; r.elbowR.rotation.x = -1.05;
+      r.torso.rotation.x -= .10;
+    }
+    r.cup.visible = teaAct;
     r.blend = damp(r.blend, clasp, 9, dt);
     r.tag.visible = !(LOW_DETAIL && dist > 12); // 手机远距离隐藏名签
   }
@@ -9648,6 +9753,12 @@ function init() {
   refreshAllLang(); // 启动即按当前语言重刷动态 HUD（标题 / 房间胶囊 / 修行副标题等）
   /* 场景加载 / 转场：全屏墨色；移动端更短、更简单 */
   function mpCurrentAct() {
+    if (incenseRite.active) {
+      if (incenseRite.phase === 'approach') return 'walk';
+      if (incenseRite.phase === 'bows') return 'bow';
+      if (incenseRite.phase === 'insert') return 'incense';
+      return 'idle';
+    }
     if (mpClaspT > 0) return 'clasp';
     if (mpIncenseT > 0) return 'incense';
     if (bow.active) return 'bow';
@@ -9655,6 +9766,9 @@ function init() {
     if (knockAnim > 0) return 'knock';
     if (mpBeadT > 0) return 'beads';
     if (chantOn) return 'chant';
+    if (bellAnimT > 0) return 'bell';
+    if (sutraOpen) return 'sutra';
+    if (teaCup || teaBrewTimer) return 'tea';
     if (vel.lengthSq() > 4e-4) return 'walk';
     return 'idle';
   }
@@ -10688,6 +10802,7 @@ function init() {
   }
   function ringBell() {
     if (curArea.id !== 'pagoda') { toast(t('toast.bell.needArea')); return; }
+    bellAnimT = 1.5;
     playBell();
     vibrate(24);
     toast(t('toast.bell'), 2600);
@@ -10741,6 +10856,8 @@ function init() {
   };
   window.__actorDebug = () => ({
     state, sitT: Math.round(sitT * 100) / 100, bowLean: Math.round(bowLean * 100) / 100,
+    rite: incenseRite.active ? incenseRite.phase : '',
+    act: mpCurrentAct(),
     clasp: Math.round(mpClaspT * 100) / 100, incense: Math.round(mpIncenseT * 100) / 100,
     yaw: Math.round(playerYaw * 100) / 100, camYaw: Math.round(cam.yaw * 100) / 100,
     player: { x: Math.round(playerPos.x * 100) / 100, z: Math.round(playerPos.z * 100) / 100 }
@@ -10767,7 +10884,7 @@ function init() {
     sit: () => { bowHold = 0; bowLean = 0; bow.active = false; state = ST.SIT; },
     stand: () => { bowHold = 0; standUp(); bow.active = false; bowLean = 0; },
     bow: () => { bowHold = 1; standUp(); bow.active = false; state = ST.IDLE; bowLean = 1; },
-    incense: () => { bowHold = 0; standUp(); bow.active = false; bowLean = 0; offerIncense(); mpIncenseT = 6; },
+    incense: () => { bowHold = 0; standUp(); bow.active = false; bowLean = 0; startIncenseRite(); },
     beads: () => { bowHold = 0; standUp(); bow.active = false; bowLean = 0; tickBead(); mpClaspT = 6; },
     knock: () => { mpClaspT = 0; mpBeadT = 0; mpIncenseT = 0; knockWoodfish(); }
   };

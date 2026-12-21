@@ -8,8 +8,8 @@
  */
 import { json, num, safeText, clampInt } from './util.js';
 
-const ACTS = new Set(['idle', 'walk', 'bow', 'sit', 'knock', 'clasp', 'incense', 'beads', 'chant']);
-const ACT_CODE = { idle: 0, walk: 1, bow: 2, sit: 3, knock: 4, clasp: 5, incense: 6, beads: 7, chant: 8 };
+const ACTS = new Set(['idle', 'walk', 'bow', 'sit', 'knock', 'clasp', 'incense', 'beads', 'chant', 'bell', 'sutra', 'tea']);
+const ACT_CODE = { idle: 0, walk: 1, bow: 2, sit: 3, knock: 4, clasp: 5, incense: 6, beads: 7, chant: 8, bell: 9, sutra: 10, tea: 11 };
 const AREA_IDS = ['hall', 'zen', 'court', 'out', 'pagoda'];
 const AREA_BOUNDS = {
   hall: { x0: -8.1, x1: 8.1, z0: -7.4, z1: 7.4 },
@@ -112,7 +112,7 @@ export class RoomDO {
       device: q.get('device') === 'mobile' ? 'mobile' : 'desktop',
       sid: safeText(q.get('sid'), 40),
       x: spawn.x, z: spawn.z, yaw: 0, area: 'hall',
-      act: 'idle', moving: 0, actHold: '', actUntil: 0,
+      act: 'idle', moving: 0, actHold: '', actUntil: 0, actAt: 0,
       lastMsg: 0, lastSnap: 0, lastEmpty: 0, stepAt: 0,
       ready: false
     };
@@ -208,6 +208,7 @@ export class RoomDO {
     const act = ACTS.has(msg && msg.a) ? msg.a : 'idle';
     if (act !== p.act) {
       p.act = act;
+      p.actAt = now;
       if (act === 'clasp') { p.actHold = 'clasp'; p.actUntil = now + 1300; }
       else if (act === 'incense') { p.actHold = 'incense'; p.actUntil = now + 1600; }
       else if (act === 'knock') { p.actHold = 'knock'; p.actUntil = now + 520; }
@@ -247,7 +248,8 @@ export class RoomDO {
         near.push({
           d: d2,
           e: [q.id, Math.round(q.x * 100) / 100, Math.round(q.z * 100) / 100,
-            Math.round(q.yaw * 100) / 100, ACT_CODE[act] || 0, q.moving, AREA_IDS.indexOf(q.area)]
+            Math.round(q.yaw * 100) / 100, ACT_CODE[act] || 0, q.moving, AREA_IDS.indexOf(q.area),
+            Math.min(60000, Math.max(0, now - (q.actAt || now)))]
         });
       }
       near.sort((a, b) => a.d - b.d);

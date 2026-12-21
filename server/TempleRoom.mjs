@@ -10,8 +10,8 @@ import { Schema, defineTypes } from '@colyseus/schema';
 const { Room } = colyseusPkg;
 
 export const MAX_PLAYERS = 100;
-const ACTS = ['idle', 'walk', 'bow', 'sit', 'knock', 'clasp', 'incense', 'beads', 'chant'];
-const ACT_CODE = { idle: 0, walk: 1, bow: 2, sit: 3, knock: 4, clasp: 5, incense: 6, beads: 7, chant: 8 };
+const ACTS = ['idle', 'walk', 'bow', 'sit', 'knock', 'clasp', 'incense', 'beads', 'chant', 'bell', 'sutra', 'tea'];
+const ACT_CODE = { idle: 0, walk: 1, bow: 2, sit: 3, knock: 4, clasp: 5, incense: 6, beads: 7, chant: 8, bell: 9, sutra: 10, tea: 11 };
 const AREA_IDS = ['hall', 'zen', 'court', 'out', 'pagoda'];
 const AREA_CODE = { hall: 0, zen: 1, court: 2, out: 3, pagoda: 4 };
 // 场景放大后的兴趣半径（米）：与客户端 AREA_SCALE 对应
@@ -79,7 +79,7 @@ export class TempleRoom extends Room {
       look: Math.min(2, Math.max(0, (options?.look | 0) || 0)),
       device: options?.device === 'mobile' ? 'mobile' : 'desktop',
       x: num(spawn.x, -30, 30, 0), z: num(spawn.z, -30, 30, 2), yaw: 0, area: 'hall',
-      act: 'idle', moving: 0, actHold: '', actUntil: 0,
+      act: 'idle', moving: 0, actHold: '', actUntil: 0, actAt: 0,
       lastMsg: 0, lastSnap: 0, lastEmpty: 0, stepAt: 0
     };
     this.players.set(p.id, p);
@@ -157,6 +157,7 @@ export class TempleRoom extends Room {
     const act = ACTS.includes(msg?.a) ? msg.a : 'idle';
     if (act !== p.act) {
       p.act = act;
+      p.actAt = now;
       if (act === 'clasp') { p.actHold = 'clasp'; p.actUntil = now + 1300; }
       else if (act === 'incense') { p.actHold = 'incense'; p.actUntil = now + 1600; }
       else if (act === 'knock') { p.actHold = 'knock'; p.actUntil = now + 520; }
@@ -201,7 +202,8 @@ export class TempleRoom extends Room {
           d: d2,
           e: [q.id,
             Math.round(q.x * 100) / 100, Math.round(q.z * 100) / 100,
-            Math.round(q.yaw * 100) / 100, ACT_CODE[act] || 0, q.moving, AREA_CODE[q.area] || 0]
+            Math.round(q.yaw * 100) / 100, ACT_CODE[act] || 0, q.moving, AREA_CODE[q.area] || 0,
+            Math.min(60000, Math.max(0, now - (q.actAt || now)))]
         });
       }
       near.sort((a, b) => a.d - b.d);

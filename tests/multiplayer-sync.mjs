@@ -158,37 +158,51 @@ try {
   const p0 = await A.ev('window.__actorDebug().player');
   const steps = 40;
   for (let i = 1; i <= steps; i++) {
-    const x = p0.x + 2.4 * i / steps;
-    const z = p0.z + 1.6 * i / steps;
+    const x = p0.x + 1.5 * i / steps;
+    const z = p0.z + 0.4 * i / steps;
     await A.ev('window.__poseDebug.place(' + x.toFixed(2) + ',' + z.toFixed(2) + '); true');
     await sleep(120);
   }
   let bView = null;
-  for (let i = 0; i < 40; i++) {
-    await sleep(250);
-    bView = await bPeer();
-    if (bView && Math.abs(bView.tx - (p0.x + 2.4)) < .5 && Math.abs(bView.tz - (p0.z + 1.6)) < .5) break;
-  }
   const aPos = await A.ev('window.__actorDebug()');
   const aMp = await A.ev('window.__mpDebug()');
   const bAll = await B.ev('window.__mpDebug()');
-  check('位置同步（相对位移 +2.4/+1.6）', !!bView &&
-    Math.abs(bView.tx - (p0.x + 2.4)) < .9 && Math.abs(bView.tz - (p0.z + 1.6)) < .9,
+  for (let i = 0; i < 40; i++) {
+    await sleep(250);
+    bView = await bPeer();
+    if (bView && Math.abs(bView.tx - aPos.player.x) < .5 && Math.abs(bView.tz - aPos.player.z) < .5) break;
+  }
+  check('位置同步（相对位移 +1.5/+0.4）', !!bView &&
+    Math.abs(bView.tx - aPos.player.x) < .9 && Math.abs(bView.tz - aPos.player.z) < .9,
     (bView ? `tx=${bView.tx} tz=${bView.tz}` : 'no peer') +
     ' A=' + JSON.stringify(aPos.player) + ' Apeers=' + aMp.peers + ' Bpeers=' + bAll.peers);
   const areaNow = await A.ev('window.__mpDebug().area');
   check('区域同步与发起端一致', !!bView && bView.area === areaNow, (bView && bView.area) + ' vs ' + areaNow);
 
-  /* 上香：远端应出现香道具 */
+  /* 上香礼：站起 → 面向佛像 → 三鞠躬 → 走到香炉 → 插香（远端应依次看到 bow 与 incense） */
   await A.ev('window.__poseDebug.incense(); true');
-  let incView = null;
-  for (let i = 0; i < 30; i++) {
+  let sawBow = false, sawBowLocal = false, incView = null, seqStart = Date.now();
+  for (let i = 0; i < 90; i++) {
     await sleep(200);
     incView = await bPeer();
+    const aAct = await A.ev('window.__actorDebug().act');
+    if (aAct === 'bow') sawBowLocal = true;
+    if (incView && incView.act === 'bow') sawBow = true;
     if (incView && incView.act === 'incense') break;
   }
-  check('动作同步：上香', !!incView && incView.act === 'incense', incView && incView.act);
+  check('上香礼：本地三鞠躬', sawBowLocal);
+  check('上香礼：远端看到鞠躬', sawBow, 'act=' + (incView && incView.act));
+  check('上香礼：远端看到插香', !!incView && incView.act === 'incense',
+    (incView && incView.act) + ' 用时 ' + Math.round((Date.now() - seqStart) / 1000) + 's');
   check('远端香道具可见', !!incView && incView.incense === true, incView && String(incView.incense));
+
+  /* 等上香礼收势结束再测盘坐 */
+  for (let i = 0; i < 30; i++) {
+    await sleep(200);
+    const rite = await A.ev('window.__actorDebug().rite');
+    if (!rite) break;
+  }
+  await sleep(400);
 
   /* 盘坐：远端应切到盘坐姿态（交叠腿） */
   await A.ev('window.__poseDebug.sit(); true');
