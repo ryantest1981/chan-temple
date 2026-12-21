@@ -17,7 +17,8 @@
     "baseline:update": "node tests/screenshot-baseline.mjs --update",
     "i18n:build": "node i18n/build.mjs",
     "i18n:check": "node i18n/build.mjs --check",
-    "i18n:export": "node i18n/export-review.mjs"
+    "i18n:export": "node i18n/export-review.mjs",
+    "test:mp": "node tests/multiplayer-sync.mjs"
   },
   "devDependencies": {
     "axe-core": "^4.14.1",

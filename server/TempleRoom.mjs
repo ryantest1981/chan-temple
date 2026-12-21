@@ -10,13 +10,18 @@ import { Schema, defineTypes } from '@colyseus/schema';
 const { Room } = colyseusPkg;
 
 export const MAX_PLAYERS = 100;
-const ACTS = ['idle', 'walk', 'bow', 'sit', 'knock', 'clasp', 'incense'];
-const ACT_CODE = { idle: 0, walk: 1, bow: 2, sit: 3, knock: 4, clasp: 5, incense: 6 };
+const ACTS = ['idle', 'walk', 'bow', 'sit', 'knock', 'clasp', 'incense', 'beads', 'chant'];
+const ACT_CODE = { idle: 0, walk: 1, bow: 2, sit: 3, knock: 4, clasp: 5, incense: 6, beads: 7, chant: 8 };
+const AREA_IDS = ['hall', 'zen', 'court', 'out', 'pagoda'];
+const AREA_CODE = { hall: 0, zen: 1, court: 2, out: 3, pagoda: 4 };
+// 场景放大后的兴趣半径（米）：与客户端 AREA_SCALE 对应
+const AREA_RADIUS = { hall: 15, zen: 12, court: 22, out: 32, pagoda: 21 };
+const HALL_SCALE = 1.45;
 const SPAWNS = [
   { x: -3.9, z: 3.4 }, { x: 3.9, z: 3.4 }, { x: -4.5, z: .5 }, { x: 4.5, z: .5 },
   { x: -3.2, z: -.5 }, { x: 3.2, z: -.5 }, { x: -.9, z: 2.6 }, { x: .9, z: 2.6 },
   { x: -2.4, z: 4.2 }, { x: 2.4, z: 4.2 }
-];
+].map((s) => ({ x: s.x * HALL_SCALE, z: s.z * HALL_SCALE }));
 
 class TempleState extends Schema { }
 defineTypes(TempleState, {
@@ -73,7 +78,7 @@ export class TempleRoom extends Room {
       name: safeText(options?.name, 8) || '同修',
       look: Math.min(2, Math.max(0, (options?.look | 0) || 0)),
       device: options?.device === 'mobile' ? 'mobile' : 'desktop',
-      x: num(spawn.x, -5.5, 5.5, 0), z: num(spawn.z, -5, 5, 2), yaw: 0,
+      x: num(spawn.x, -30, 30, 0), z: num(spawn.z, -30, 30, 2), yaw: 0, area: 'hall',
       act: 'idle', moving: 0, actHold: '', actUntil: 0,
       lastMsg: 0, lastSnap: 0, lastEmpty: 0, stepAt: 0
     };
@@ -131,7 +136,7 @@ export class TempleRoom extends Room {
     if (now - p.lastMsg < 40) return;
     p.lastMsg = now;
 
-    const nx = num(msg?.x, -5.6, 5.6, p.x), nz = num(msg?.z, -5.1, 5.1, p.z);
+    const nx = num(msg?.x, -30, 30, p.x), nz = num(msg?.z, -30, 30, p.z);
     const dtSec = Math.max(0.016, Math.min(2, (now - (p.stepAt || now - 50)) / 1000));
     const maxStep = .25 + dtSec * 3.2; // 允许短暂补帧，杜绝瞬移
     if (Math.hypot(nx - p.x, nz - p.z) <= maxStep) { p.x = nx; p.z = nz; }
@@ -148,12 +153,15 @@ export class TempleRoom extends Room {
       }
     }
 
+    if (typeof msg?.ar === 'string' && AREA_CODE[msg.ar] != null) p.area = msg.ar;
     const act = ACTS.includes(msg?.a) ? msg.a : 'idle';
     if (act !== p.act) {
       p.act = act;
       if (act === 'clasp') { p.actHold = 'clasp'; p.actUntil = now + 1300; }
       else if (act === 'incense') { p.actHold = 'incense'; p.actUntil = now + 1600; }
       else if (act === 'knock') { p.actHold = 'knock'; p.actUntil = now + 520; }
+      else if (act === 'beads') { p.actHold = 'beads'; p.actUntil = now + 640; }
+      else if (act === 'chant') { p.actHold = ''; p.actUntil = 0; }
       else { p.actHold = ''; p.actUntil = 0; }
     }
   }
@@ -180,8 +188,8 @@ export class TempleRoom extends Room {
       const interval = mobile ? 160 : 100;
       if (now - p.lastSnap < interval) continue;
 
-      const radius = mobile ? 9.5 : 13.5;
-      const cap = mobile ? 12 : 24;
+      const radius = AREA_RADIUS[p.area] || 15;
+      const cap = mobile ? 16 : 32;
       const near = [];
       for (const q of this.players.values()) {
         if (q.id === p.id) continue;
@@ -193,7 +201,7 @@ export class TempleRoom extends Room {
           d: d2,
           e: [q.id,
             Math.round(q.x * 100) / 100, Math.round(q.z * 100) / 100,
-            Math.round(q.yaw * 100) / 100, ACT_CODE[act] || 0, q.moving]
+            Math.round(q.yaw * 100) / 100, ACT_CODE[act] || 0, q.moving, AREA_CODE[q.area] || 0]
         });
       }
       near.sort((a, b) => a.d - b.d);

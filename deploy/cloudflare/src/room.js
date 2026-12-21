@@ -8,21 +8,23 @@
  */
 import { json, num, safeText, clampInt } from './util.js';
 
-const ACTS = new Set(['idle', 'walk', 'bow', 'sit', 'knock', 'clasp', 'incense']);
-const ACT_CODE = { idle: 0, walk: 1, bow: 2, sit: 3, knock: 4, clasp: 5, incense: 6 };
+const ACTS = new Set(['idle', 'walk', 'bow', 'sit', 'knock', 'clasp', 'incense', 'beads', 'chant']);
+const ACT_CODE = { idle: 0, walk: 1, bow: 2, sit: 3, knock: 4, clasp: 5, incense: 6, beads: 7, chant: 8 };
 const AREA_IDS = ['hall', 'zen', 'court', 'out', 'pagoda'];
 const AREA_BOUNDS = {
-  hall: { x0: -6.9, x1: 6.9, z0: -6.3, z1: 6.3 },
-  zen: { x0: -3.6, x1: 3.6, z0: -3.6, z1: 3.6 },
-  court: { x0: -8.8, x1: 8.8, z0: -8.8, z1: 8.8 },
-  out: { x0: -15.0, x1: 15.0, z0: -13.9, z1: 13.9 },
-  pagoda: { x0: -9.3, x1: 9.3, z0: -9.3, z1: 9.3 }
+  hall: { x0: -8.1, x1: 8.1, z0: -7.4, z1: 7.4 },
+  zen: { x0: -7.3, x1: 7.3, z0: -7.3, z1: 7.3 },
+  court: { x0: -10.5, x1: 10.5, z0: -10.5, z1: 10.5 },
+  out: { x0: -23.3, x1: 23.3, z0: -17.7, z1: 28.0 },
+  pagoda: { x0: -11.5, x1: 11.5, z0: -11.5, z1: 11.5 }
 };
+const AREA_RADIUS = { hall: 15, zen: 12, court: 22, out: 32, pagoda: 21 };
+const HALL_SCALE = 1.45;
 const SPAWNS = [
   { x: -3.9, z: 3.4 }, { x: 3.9, z: 3.4 }, { x: -4.5, z: .5 }, { x: 4.5, z: .5 },
   { x: -3.2, z: -.5 }, { x: 3.2, z: -.5 }, { x: -.9, z: 2.6 }, { x: .9, z: 2.6 },
   { x: -2.4, z: 4.2 }, { x: 2.4, z: 4.2 }
-];
+].map((s) => ({ x: s.x * HALL_SCALE, z: s.z * HALL_SCALE }));
 
 export class RoomDO {
   constructor(ctx, env) {
@@ -209,6 +211,7 @@ export class RoomDO {
       if (act === 'clasp') { p.actHold = 'clasp'; p.actUntil = now + 1300; }
       else if (act === 'incense') { p.actHold = 'incense'; p.actUntil = now + 1600; }
       else if (act === 'knock') { p.actHold = 'knock'; p.actUntil = now + 520; }
+      else if (act === 'beads') { p.actHold = 'beads'; p.actUntil = now + 640; }
       else { p.actHold = ''; p.actUntil = 0; }
     }
   }
@@ -231,8 +234,8 @@ export class RoomDO {
       const interval = mobile ? 160 : 100;
       if (now - p.lastSnap < interval) continue;
 
-      const radius = mobile ? 9.5 : 13.5;
-      const cap = mobile ? 12 : 24;
+      const radius = AREA_RADIUS[p.area] || 15;
+      const cap = mobile ? 16 : 32;
       const near = [];
       for (const q of this.players.values()) {
         if (q.id === p.id) continue;
