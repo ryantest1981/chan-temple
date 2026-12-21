@@ -725,7 +725,7 @@
 | `quote.6` | 春有百花秋有月，夏有凉风冬有雪。 | Spring flowers, autumn moon, summer breeze, winter snow. | 春は百花、秋は月、夏は涼風、冬は雪。 | 봄에는 백화, 가을에는 달, 여름엔 서늘한 바람, 겨울엔 눈. |
 | `quote.7` | 不以物喜，不以己悲。 | Let no gain delight you, no loss grieve you. | 物を以て喜ばず、己を以て悲しまず。 | 사물로 기뻐하지 않고, 자신으로 슬퍼하지 않는다. |
 | `quote.8` | 山高水长，物象千万。 | Mountains high, rivers long — myriad forms abound. | 山高く水長く、物象千万。 | 산은 높고 물은 길고, 사물의 모습은 천만 가지. |
-| `quote.9` | 宠辱不惊，看庭前花开花落。 | Unmoved by favor or disgrace — watch blossoms open and fall. | 栄辱に驚かず、庭前の花の開く落つるを看る。 | 영辱에 동요 없이, 마당의 꽃 피고 지는 것을 본다. |
+| `quote.9` | 宠辱不惊，看庭前花开花落。 | Unmoved by favor or disgrace — watch blossoms open and fall. | 栄辱に驚かず、庭前の花の開く落つるを看る。 | 영욕에 흔들리지 않고, 마당의 꽃 피고 지는 것을 본다. |
 | `quote.10` | 去留无意，望天上云卷云舒。 | Indifferent to going or staying — watch clouds roll and unroll. | 去留に意なく、天上の雲の巻き舒くるを望む。 | 가고 남음에 마음 두지 않고, 하늘 구름 펼쳐지고 말기를 본다. |
 | `quote.11` | 静坐常思己过，闲谈莫论人非。 | In stillness, mind your own faults; in talk, speak none of others'. | 静座しては常に己の過ちを思ひ、閑談して人の非を論ずること勿れ。 | 고요히 앉아는 늘 자신의 허물을 생각하고, 한가한 말로는 남의 잘못을 말하지 말라. |
 | `quote.12` | 知足者富，强行者有志。 | Contentment is wealth; perseverance is will. | 足るを知る者は富み、強く行く者は志有り。 | 족함 아는 자는 부자요, 굳게 행하는 자는 뜻이 있다. |

@@ -19,7 +19,9 @@
 - 前端最新构建（含减弱动效跟随系统、legal v1.0 版本行、679 条四语文案）。
 - 网关 `/metrics`（Prometheus 文本）、`/api/metrics/summary`、`/api/capacity`、`/api/rooms`。
 - GitHub Actions：`UI Regression`（smoke/device/network/visual/golden/ops/a11y）、`Deploy GitHub Pages`、`Build Static Artifact`、`Cloud Monitor`（每 30 分钟）。
-- 云端回滚演练已完成（`deploy/ROLLBACK.md` §7）。
+- 云端回滚演练已完成（`deploy/ROLLBACK.md` §7：回滚 9 s、前滚 73 s）。
+- Cloud Monitor 已实测：能抓取 `/metrics`，异常自动建 issue（含样本量门槛，<10 会话只查可达性与容量）。
+- 韩语一处残留（`quote.9` 中英混排）已修正，`i18n check` 679 键 0 错误。
 
 ## 3. 快速自测清单（5 分钟）
 
@@ -47,6 +49,6 @@
 
 - 真机矩阵：`tests/DEVICE-MATRIX-CHECKLIST.md`（云测账号 + 1 台安卓真机测微信）。
 - VoiceOver/TalkBack：需 iPhone（VoiceOver）与 Android（TalkBack）真机；PC 只能测键盘/NVDA。
-- 母语审校：`i18n/review/*.csv` 需译审回填（本仓库脚本不含外部翻译服务凭证）。
+- 母语审校：`i18n/review/*.csv` 需译审回填；已用免费机器翻译做可疑项抽检并修正韩语残留，但机器翻译不等于母语审校。
 - 法务签字：`docs/LEGAL-REVIEW-PACKAGE.md` 待确认。
 - Grafana 面板：可直接抓取 `/metrics`，无需改代码。

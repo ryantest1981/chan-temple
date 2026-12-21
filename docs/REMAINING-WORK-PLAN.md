@@ -89,7 +89,7 @@
 
 ## 3. CI + 视觉差异
 
-> 状态：已完成本地实现与验证（2026-12-15），2026-12-20 新增 `ops` / `golden` / `a11y` 三个 job；GitHub Actions 首次推送后需确认 runner Chrome 与基线渲染一致。
+> 状态：**已在 GitHub Actions 实测通过**（2026-12-21）：smoke/device/network/ops/a11y 通过，golden/visual 因 Linux 软件渲染与本地基线不同为提示性失败；2026-12-20 新增 `ops` / `golden` / `a11y` 三个 job；GitHub Actions 首次推送后需确认 runner Chrome 与基线渲染一致。
 
 ### 目标
 让每次提交自动跑回归，并阻止视觉回归。
@@ -121,7 +121,7 @@
 
 ## 4. 回滚演练
 
-> 状态：`deploy/ROLLBACK.md` + `tests/rollback-drill.mjs` 已完成，本地演练 154ms 全绿（`tests/results-rollback.json`）；staging 演练待平台账号。
+> 状态：本地演练 128–154ms 全绿；**云端演练已完成**（GitHub Pages 重跑旧/新部署：回滚 9 s、前滚 73 s，见 `deploy/ROLLBACK.md` §7）。
 
 ### 目标
 满足 PRD A7「5 分钟内可回滚」。
@@ -188,7 +188,7 @@
 
 ## 7. 可观测性看板
 
-> 状态：网关已提供 Prometheus `/metrics`（在线/房间/排队/实例/崩溃率/FPS/加载分位/按设备），`tests/metrics-smoke.mjs` 全绿；新增零依赖看板 `deploy/admin/metrics.html`（网关 `/admin/metrics.html`，10s 刷新在线/排队/崩溃率/FPS/加载分位/实例/Top 错误）。Grafana 与告警通道仍待监控资源。
+> 状态：网关已提供 Prometheus `/metrics`（在线/房间/排队/实例/崩溃率/FPS/加载分位/按设备），`tests/metrics-smoke.mjs` 全绿；新增零依赖看板 `deploy/admin/metrics.html`（网关 `/admin/metrics.html`，10s 刷新在线/排队/崩溃率/FPS/加载分位/实例/Top 错误）。云端 Worker 已上线 `/metrics`（Prometheus）；`Cloud Monitor` 工作流每 30 分钟巡检并在异常时自动建 issue（已实测）；Grafana 面板可直接抓取。
 
 ### 目标
 把已有 `/api/metrics/summary`、`/health` 变成可告警的运营视图。
