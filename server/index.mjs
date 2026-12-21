@@ -1,4 +1,4 @@
-﻿/* =====================================================================
+/* =====================================================================
    禅意佛堂 · 多人网关（实例池 / 排队 / 监控）
    ---------------------------------------------------------------------
    · 网关：静态托管 / Socket.io / 房间列表 / 祝福 / 排队 / 指标
@@ -163,7 +163,7 @@ self.addEventListener('fetch', (e) => {
 `;
 
 /* ---------- 运维指标（按匿名会话去重，落盘便于迭代） ---------- */
-const METRICS_FILE = path.join(__dirname, 'metrics.json');
+const METRICS_FILE = path.resolve(process.env.METRICS_FILE || path.join(__dirname, 'metrics.json'));
 const metricSessions = new Map(); // sid -> latest report
 let metricDirty = false;
 try {
@@ -182,7 +182,7 @@ function saveMetrics() {
     fs.writeFileSync(METRICS_FILE, JSON.stringify(obj));
   } catch (_) { }
 }
-setInterval(saveMetrics, 15000);
+setInterval(saveMetrics, Math.max(200, Number(process.env.METRICS_SAVE_MS || 15000)));
 function recordMetric(p) {
   const sid = safeText(p.sid, 40);
   if (!sid) return;
@@ -230,6 +230,32 @@ function metricSummary() {
     topErrors: [...errors.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([msg, count]) => ({ msg, count })),
     updatedAt: Date.now()
   };
+}
+/* Prometheus 文本暴露（仅聚合值，不含任何个人数据） */
+function metricsProm() {
+  const s = metricSummary();
+  const lines = [];
+  const g = (name, help, value) => {
+    lines.push('# HELP ' + name + ' ' + help, '# TYPE ' + name + ' gauge', name + ' ' + value);
+  };
+  g('chan_up', 'Gateway process is serving requests', 1);
+  g('chan_online_current', 'Connected clients', onlineTotal());
+  g('chan_rooms_current', 'Active rooms', roomsCache.length);
+  g('chan_rooms_max', 'Configured maximum rooms', MAX_ROOMS);
+  g('chan_queue_length', 'Clients waiting in queue', queueOrder.length);
+  g('chan_workers_ready', 'Ready worker instances', readyWorkers().length);
+  g('chan_metrics_sessions', 'Anonymous sessions with metrics', s.sessions);
+  g('chan_crash_rate', 'Crash rate over reported sessions', s.crashRate);
+  g('chan_fps_avg', 'Average reported FPS', s.fpsAvg);
+  g('chan_fps_p50', 'Reported FPS p50', s.fpsP50);
+  g('chan_fps_p95', 'Reported FPS p95', s.fpsP95);
+  g('chan_load_p50_ms', 'First load p50 in ms', s.loadP50);
+  g('chan_load_p95_ms', 'First load p95 in ms', s.loadP95);
+  lines.push('# HELP chan_sessions_by_device Sessions by device class', '# TYPE chan_sessions_by_device gauge');
+  for (const k of ['mobile', 'tablet', 'desktop']) {
+    lines.push('chan_sessions_by_device{device="' + k + '"} ' + (s.byDevice[k] || 0));
+  }
+  return lines.join('\n') + '\n';
 }
 
 /* ---------- 实例池 ---------- */
@@ -634,6 +660,22 @@ const httpServer = http.createServer((req, res) => {
       const q = new URL(req.url, 'http://localhost').searchParams;
       const roomId = safeText(q.get('room'), 64) || 'lobby';
       return json(res, 200, collectivePayload(roomId));
+    }
+    if (url === '/metrics') {
+      res.writeHead(200, { 'Content-Type': 'text/plain; version=0.0.4; charset=utf-8', 'Cache-Control': 'no-store' });
+      return res.end(metricsProm());
+    }
+    if (url === '/admin' || url === '/admin/' || url === '/admin/ugc.html' || url === '/admin/metrics.html') {
+      const adminFile = url === '/admin/metrics.html' ? 'metrics.html' : 'ugc.html';
+      const adminPage = path.join(__dirname, '..', 'deploy', 'admin', adminFile);
+      if (!fs.existsSync(adminPage)) { res.writeHead(404); return res.end('not found'); }
+      res.writeHead(200, {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-store',
+        'X-Robots-Tag': 'noindex, nofollow',
+        'Referrer-Policy': 'no-referrer'
+      });
+      return res.end(fs.readFileSync(adminPage));
     }
     if (url.startsWith('/api/admin/ugc')) return handleAdminUgc(req, res, url);
     const mPing = url.match(/^\/inst\/([^/]+)\/ping$/);

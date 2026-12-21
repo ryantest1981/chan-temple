@@ -1,4 +1,4 @@
-﻿node_modules/
+node_modules/
 server/node_modules/
 dist/
 tests/screenshots/current/
@@ -16,3 +16,5 @@ tests/screenshots/baseline/debug-*.png
 
 dist-pages/
 server/data/moderation.jsonl
+tests/golden-actual/
+tests/screenshots/views/

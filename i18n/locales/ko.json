@@ -676,5 +676,6 @@
  "legal.resetOk": "익명 ID가 재설정되었습니다",
  "legal.clearOk": "로컬 데이터가 삭제되었습니다",
  "legal.assets.title": "소재 및 라이선스",
- "legal.assets.body": "절차적 지오메트리, 텍스처, 합성 음향은 본 프로젝트의 창작물입니다. Three.js / Colyseus / Socket.io는 MIT 라이선스로 사용합니다. 영화·게임·박물관 스캔·미허가 폰트/음악은 사용하지 않았습니다."
+ "legal.assets.body": "절차적 지오메트리, 텍스처, 합성 음향은 본 프로젝트의 창작물입니다. Three.js / Colyseus / Socket.io는 MIT 라이선스로 사용합니다. 영화·게임·박물관 스캔·미허가 폰트/음악은 사용하지 않았습니다.",
+ "legal.meta": "버전 v1.0 · 시행일 2026-12-20"
 }

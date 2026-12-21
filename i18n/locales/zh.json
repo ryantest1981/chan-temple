@@ -676,5 +676,6 @@
  "legal.resetOk": "匿名 ID 已重置",
  "legal.clearOk": "本地数据已清除",
  "legal.assets.title": "素材与许可",
- "legal.assets.body": "程序化几何、贴图与合成音效为本项目原创；Three.js / Colyseus / Socket.io 按 MIT 许可使用；未使用影视、游戏、博物馆扫描或未授权字体/音乐。"
+ "legal.assets.body": "程序化几何、贴图与合成音效为本项目原创；Three.js / Colyseus / Socket.io 按 MIT 许可使用；未使用影视、游戏、博物馆扫描或未授权字体/音乐。",
+ "legal.meta": "版本 v1.0 · 生效日期 2026-12-20"
 }

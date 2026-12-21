@@ -1,9 +1,9 @@
 # 剩余工作建议解决方案
 
-> 版本：2026-12-15  
-> 前提：C1 捐赠 / 支付已彻底移除；Node + Colyseus 暂定为生产主路径，Cloudflare DO 仅作实验。  
-> 原则：一次只推进一项；每项都必须有验收脚本/清单、文档更新和 dist 回归。  
-> 进度：**CI + 视觉差异已完成本地实现与验证**，下一项建议真机矩阵或 UGC 审核后台。
+> 版本：2026-12-20
+> 前提：C1 捐赠 / 支付已彻底移除；Node + Colyseus 暂定为生产主路径，Cloudflare DO 仅作实验。
+> 原则：一次只推进一项；每项都必须有验收脚本/清单、文档更新和 dist 回归。
+> 进度（2026-12-20）：CI（含 golden/ops/a11y job）、UGC 审核后台、回滚演练、DATA-MAP、可观测性 /metrics、无障碍自动化审计、L2 首屏画像、零依赖看板、减弱动效跟随系统、审校导出包、设备检查表、legal 版本行均已完成；剩余项依赖真机/法务/云账号或母语审校。
 
 ## 0. 推进顺序
 
@@ -16,6 +16,8 @@
 ---
 
 ## 1. 真机矩阵
+
+> 状态：检查表模板已完成（`tests/DEVICE-MATRIX-CHECKLIST.md`，含 7 台设备、结果 JSON 约定、失败处理）；真机执行待设备或云测账号。现有自动化结论均为 Chrome/CDP 仿真。
 
 ### 目标
 把现有 Chrome/CDP 仿真结论替换为真机结论，覆盖 PRD §9.1。
@@ -52,6 +54,8 @@
 
 ## 2. 法务终审
 
+> 状态：`docs/DATA-MAP.md` 已完成；legal 面板已加「版本 v1.0 · 生效日期 2026-12-20」（四语键 `legal.meta`）；等待法务书面确认该日期与文案。
+
 ### 目标
 让隐私政策、用户协议、非宗教声明、数据说明可对外发布。
 
@@ -85,148 +89,138 @@
 
 ## 3. CI + 视觉差异
 
-> 状态：代码与本地验证已完成（2026-12-15）；GitHub Actions 首次推送后需确认 runner Chrome 与基线渲染一致。
+> 状态：已完成本地实现与验证（2026-12-15），2026-12-20 新增 `ops` / `golden` / `a11y` 三个 job；GitHub Actions 首次推送后需确认 runner Chrome 与基线渲染一致。
 
 ### 目标
 让每次提交自动跑回归，并阻止视觉回归。
 
 ### 方案
-1. 新增根目录 `package.json`（仅测试依赖）：
-   - `pngjs`、`pixelmatch`
-   - scripts：`test:ui`、`test:visual`、`test:network`
-2. 抽取 `tests/chrome-path.mjs`：
-   - 支持 `CHROME_PATH`；Linux 用 `google-chrome` / `chromium`，Windows 用现有 Chrome/Edge 路径。
-   - 所有测试脚本改为引用该模块，解决 CI 硬编码 Windows 路径。
-3. `.github/workflows/ci.yml`：
-   - `npm ci --prefix server`
-   - 启动 `node server/index.mjs`（固定端口，等 `/health`）
-   - `node tests/run-all.mjs --with-network`
-   - 单独 job：`NET_2G=1 node tests/network-matrix.mjs`
+1. 根目录 `package.json`（仅测试依赖）：`pngjs`、`pixelmatch`、`axe-core`；scripts：`test:ui`、`test:visual`、`test:golden`、`test:a11y`、`test:admin`、`test:metrics`、`test:rollback`、`test:size`。
+2. `tests/chrome-path.mjs`：支持 `CHROME_PATH`；Linux 用 `google-chrome` / `chromium`，Windows 用现有 Chrome/Edge 路径。
+3. `.github/workflows/ui.yml`：
+   - `npm ci` + `npm ci --prefix server`
+   - `tests/ci-run-test.ps1` 启动网关并等待 `/health`
+   - smoke / device / network / visual / ops / golden / a11y 七个 job
    - 上传 `tests/results*.json`、截图、失败日志
 4. 视觉比对：
-   - `tests/compare-baseline.mjs`：读取 `baseline/` 与 `current/`，`pixelmatch` 阈值 0.5%，输出 diff 图。
-   - 增加 `?baseline=1` 测试模式：固定法号、隐藏 FPS/随机 toast，避免动态内容误报。
+   - `tests/compare-baseline.mjs`：`pixelmatch` 阈值 0.5%，输出 diff 图。
+   - `?baseline=1` 固定法号、帧率与随机数；golden-check 额外自动跳过新手引导。
    - 基线更新只允许手动 `--update`。
 
 ### 交付物
-- `package.json`
-- `tests/chrome-path.mjs`
-- `tests/compare-baseline.mjs`
-- `.github/workflows/ci.yml`
+- `package.json`、`tests/chrome-path.mjs`、`tests/compare-baseline.mjs`、`.github/workflows/ui.yml`
 
 ### 验收
 - PR 失败时能看到失败用例与 diff 图。
 - 连续 3 次 CI 稳定通过（无端口冲突、无随机失败）。
 
 ### 工时
-- 1–2 人日。
+- 1–2 人日（本地已完成，剩余为首次推送后的稳定性观察）。
 
 ---
 
 ## 4. 回滚演练
+
+> 状态：`deploy/ROLLBACK.md` + `tests/rollback-drill.mjs` 已完成，本地演练 154ms 全绿（`tests/results-rollback.json`）；staging 演练待平台账号。
 
 ### 目标
 满足 PRD A7「5 分钟内可回滚」。
 
 ### 方案
 - 使用 `dist/build-manifest.json` 的版本号作为唯一版本标识。
-- 补 `deploy/ROLLBACK.md`：
-  - Vercel：Promote 上一个 deployment；Netlify：Publish 上一个 deploy。
-  - 静态资源版本与 SW 缓存键同步；发布 `skipWaiting` 版本。
-  - 回滚后跑 `/health` + `tests/functional-smoke.mjs`。
+- `deploy/ROLLBACK.md`：Vercel/Netlify/Cloudflare Pages 操作步骤、SW 缓存说明、回滚后验证命令。
+- `tests/rollback-drill.mjs`：构建 A → 快照 → 构建 B → 还原 A → 校验版本/哈希/可启动 → 断言 ≤5 分钟。
 - 在 staging 做一次演练并记录时间线。
 
 ### 验收
 - 从发现问题到恢复旧版 ≤5 分钟；回滚后冒烟通过。
 
 ### 工时
-- 0.5–1 人日。
+- 0.5–1 人日（本地已完成，staging 0.5 人日）。
 
 ---
 
 ## 5. UGC 审核后台
 
-> 状态：已完成最小后台 API（鉴权 / 列表 / 隐藏 / 恢复 / 删除 / JSONL 日志）；运营 UI 可后续补。
+> 状态：API + 运营页 `deploy/admin/ugc.html`（网关 `/admin/ugc.html`）+ `tests/admin-ugc-smoke.mjs` 14 项全绿，含举报自动隐藏、恢复、删除与日志留痕。
 
 ### 目标
 让连灯举报不只自动隐藏，还能人工审核、恢复、删除、留痕。
 
 ### 方案
-- 服务端新增（`ADMIN_TOKEN` 保护）：
+- 服务端（`ADMIN_TOKEN` 保护）：
   - `GET /api/admin/ugc?room=&status=reported|hidden`
-  - `POST /api/admin/ugc/:id/hide`
-  - `POST /api/admin/ugc/:id/restore`
-  - `POST /api/admin/ugc/:id/delete`
-- 审核日志写入 `server/data/moderation.json`（原子写）：
-  - 时间、管理员 token 指纹、动作、对象、原因
+  - `POST /api/admin/ugc/:id/hide|restore|delete`
+- 审核日志写入 `server/data/moderation.jsonl`（追加写）：时间、动作、对象、原因；不记录 token 原文。
 - 保留现有 3 位不同访客自动隐藏规则；后台可覆盖。
-- 最小运营页：`deploy/admin/ugc.html`（token 输入 + 列表），或先提供 curl/脚本。
+- 运营页：令牌输入、房间切换、列表（举报数/状态）、隐藏/恢复/删除、操作日志提示。
 
 ### 验收
 - 举报 → 列表可见 → 隐藏/恢复/删除 → 同殿广播同步。
 - 所有操作有日志；无 token 返回 401。
 
 ### 工时
-- 2–3 人日。
+- 2–3 人日（已完成，可继续补权限分级与分页）。
 
 ---
 
 ## 6. 无障碍审计
 
+> 状态：`tests/a11y-audit.mjs` 已覆盖 7 个界面状态（axe-core WCAG 2.0/2.1/2.2 AA + 键盘 Tab/Esc），当前 0 违规；`docs/A11Y-REPORT.md` 自动生成。已支持系统 `prefers-reduced-motion`（未手动设置时自动减弱动效，审计内断言 `body.reduce-motion`）。VoiceOver/TalkBack 人工项待执行。
+
 ### 目标
 覆盖 PRD C6 与 WCAG 2.2 AA 的关键项。
 
 ### 方案
-- 自动：`axe-core` 注入 CDP/Playwright，检查：
-  - 颜色对比度、表单标签、aria、焦点顺序、按钮名称。
-- 手动：
-  - iOS VoiceOver、Android TalkBack 朗读主流程。
-  - 键盘 Tab 顺序、Esc 关闭面板、焦点返回。
-  - `prefers-reduced-motion` 与「减弱动效」一致。
-- 输出 `tests/A11Y-REPORT.md` + 问题清单。
+- 自动：`tests/a11y-audit.mjs` 注入 axe-core，检查对比度、表单标签、aria、按钮名称、目标尺寸。
+- 键盘：Tab 焦点序列、Esc 关闭面板（已实现 more/legal/guide 关闭）。
+- 手动：iOS VoiceOver、Android TalkBack 朗读主流程；`prefers-reduced-motion` 实机观感。
+- 输出 `docs/A11Y-REPORT.md` + `tests/results-a11y.json`。
 
 ### 验收
 - 无 critical/serious axe 问题；主流程可键盘完成。
 - 对比度达到 4.5:1（大字号 3:1）。
 
 ### 工时
-- 1–2 人日。
+- 1–2 人日（自动部分已完成；人工 0.5 人日）。
 
 ---
 
 ## 7. 可观测性看板
 
+> 状态：网关已提供 Prometheus `/metrics`（在线/房间/排队/实例/崩溃率/FPS/加载分位/按设备），`tests/metrics-smoke.mjs` 全绿；新增零依赖看板 `deploy/admin/metrics.html`（网关 `/admin/metrics.html`，10s 刷新在线/排队/崩溃率/FPS/加载分位/实例/Top 错误）。Grafana 与告警通道仍待监控资源。
+
 ### 目标
 把已有 `/api/metrics/summary`、`/health` 变成可告警的运营视图。
 
 ### 方案
-- 网关新增 `/metrics`（Prometheus 文本）：
-  - online、rooms、queue length、join p50/p95、crash rate、load p50/p95。
+- 网关 `/metrics`（Prometheus 文本）：`chan_online_current`、`chan_rooms_current`、`chan_queue_length`、`chan_workers_ready`、`chan_crash_rate`、`chan_fps_p50/p95`、`chan_load_p50/p95_ms`、`chan_sessions_by_device{device}`。
 - 方案 A（低成本）：Grafana + Prometheus 抓取。
 - 方案 B（无额外服务）：Cloudflare/Vercel 日志 + 每日汇总脚本。
-- 告警阈值：
-  - 崩溃率 >1%、P95 入殿 >2s、排队 >100、`/health` 连续失败。
+- 告警阈值：崩溃率 >1%、P95 入殿 >2s、排队 >100、`/health` 连续失败。
 
 ### 验收
 - 看板能看到在线/排队/帧率/崩溃；模拟故障能触发告警。
 
 ### 工时
-- 1–2 人日 + 监控资源。
+- 1–2 人日 + 监控资源（端点与冒烟已完成）。
 
 ---
 
 ## 8. L2 资源分片
 
+> 状态：`tests/first-load-size.mjs` 实测关键路径 gzip 463.0KB / brotli 364.5KB；决策见 `docs/PERF-L2-DECISION.md`——暂不拆分，触发门槛为 3G 首屏 >3s 或 br 关键路径 >500KB。
+
 ### 目标
-降低首屏体积；当前 `dist/index.html` 约 532KB，Three.js 约 1.27MB。
+降低首屏体积；当前 `dist/index.html` 约 602KB，Three.js 约 1.24MB。
 
 ### 方案
-- 先测量：4G / 3G 首屏、缓存命中、场景切换耗时。
-- 若首屏仍 >3s，再做：
+- 先测量：`node tests/first-load-size.mjs`（原始/gzip/brotli）+ `network-matrix.mjs`（3G/离线）。
+- 达标后若仍需优化：
   - 把 `buildZen / buildCourt / buildOut / buildPagoda` 拆成独立 ES module；
   - `ensureArea` 改为动态 `import()`，按场景加载；
   - 保留大殿为首屏 chunk；
-  - 构建脚本输出 `areas/*.js` + 预加载提示。
+  - 构建脚本输出 `scenes/*.js` + 预加载提示。
 - 注意：当前单文件强耦合，拆分要逐步进行，先拆场景构建，不动多人/UI。
 
 ### 验收
@@ -238,6 +232,8 @@
 ---
 
 ## 9. 四语母语审校
+
+> 状态：审校包已生成（`node i18n/export-review.mjs` → `i18n/review/{en,ja,ko}-review.csv` + `summary.json`），术语表与流程见 `docs/I18N-GLOSSARY.md`；母语审校待外部。
 
 ### 目标
 提升英/日/韩文案自然度，避免机翻痕迹。
@@ -285,17 +281,12 @@
 
 ## 建议的第一轮执行
 
-按以下顺序逐一开任务：
-
 1. **真机矩阵**（需要设备/云测账号）
-2. **CI + 视觉差异**（代码内可完成，建议先做）
-3. **回滚演练**
-4. **UGC 审核后台**
-5. **法务终审**（并行准备 DATA-MAP）
-6. **无障碍审计**
-7. **可观测性**
-8. **L2 分片**
-9. **四语审校**
-10. **DO / 真实资产**（按业务决定）
-
-如果只能先做一件，建议先做 **CI + 视觉差异**：它能把后续每一项的回归成本降下来。
+2. **CI 稳定性观察**（首次推送后确认 3 次全绿）
+3. **回滚 staging 演练**
+4. **法务终审**（DATA-MAP 已就绪）
+5. **VoiceOver / TalkBack 人工审计**
+6. **可观测性看板接入**
+7. **四语审校**
+8. **L2 分片**（仅在门槛触发时）
+9. **DO / 真实资产**（按业务决定）

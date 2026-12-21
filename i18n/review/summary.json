@@ -1,0 +1,131 @@
+{
+  "generatedAt": "2026-12-20T14:33:42.548Z",
+  "totalStrings": 678,
+  "languages": {
+    "en": {
+      "strings": 678,
+      "suspicious": 10,
+      "file": "i18n\\review\\en-review.csv"
+    },
+    "ja": {
+      "strings": 678,
+      "suspicious": 1,
+      "file": "i18n\\review\\ja-review.csv"
+    },
+    "ko": {
+      "strings": 678,
+      "suspicious": 6,
+      "file": "i18n\\review\\ko-review.csv"
+    }
+  },
+  "suspicious": {
+    "en": [
+      {
+        "key": "queue.unit",
+        "status": "missing",
+        "zh": "位",
+        "target": ""
+      },
+      {
+        "key": "bless.post",
+        "status": "missing",
+        "zh": "送出祝福",
+        "target": ""
+      },
+      {
+        "key": "lang.name.zh",
+        "status": "identical-zh",
+        "zh": "中文",
+        "target": "中文"
+      },
+      {
+        "key": "lang.name.en",
+        "status": "identical-zh",
+        "zh": "English",
+        "target": "English"
+      },
+      {
+        "key": "lang.name.ja",
+        "status": "identical-zh",
+        "zh": "日本語",
+        "target": "日本語"
+      },
+      {
+        "key": "lang.name.ko",
+        "status": "identical-zh",
+        "zh": "한국어",
+        "target": "한국어"
+      },
+      {
+        "key": "lang.short.zh",
+        "status": "identical-zh",
+        "zh": "中",
+        "target": "中"
+      },
+      {
+        "key": "lang.short.en",
+        "status": "identical-zh",
+        "zh": "EN",
+        "target": "EN"
+      },
+      {
+        "key": "lang.short.ja",
+        "status": "identical-zh",
+        "zh": "日",
+        "target": "日"
+      },
+      {
+        "key": "lang.short.ko",
+        "status": "identical-zh",
+        "zh": "한",
+        "target": "한"
+      }
+    ],
+    "ja": [
+      {
+        "key": "bless.pre",
+        "status": "missing",
+        "zh": "为",
+        "target": ""
+      }
+    ],
+    "ko": [
+      {
+        "key": "bless.pre",
+        "status": "missing",
+        "zh": "为",
+        "target": ""
+      },
+      {
+        "key": "lang.name.zh",
+        "status": "contains-cjk",
+        "zh": "中文",
+        "target": "中文"
+      },
+      {
+        "key": "lang.name.ja",
+        "status": "contains-cjk",
+        "zh": "日本語",
+        "target": "日本語"
+      },
+      {
+        "key": "lang.short.zh",
+        "status": "contains-cjk",
+        "zh": "中",
+        "target": "中"
+      },
+      {
+        "key": "lang.short.ja",
+        "status": "contains-cjk",
+        "zh": "日",
+        "target": "日"
+      },
+      {
+        "key": "quote.9",
+        "status": "contains-cjk",
+        "zh": "宠辱不惊，看庭前花开花落。",
+        "target": "영辱에 동요 없이, 마당의 꽃 피고 지는 것을 본다."
+      }
+    ]
+  }
+}

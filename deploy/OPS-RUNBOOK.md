@@ -13,6 +13,8 @@
 | 后端 API | `https://api.example.com` |
 | 健康检查 | `GET /health`、`GET /api/capacity` |
 | 性能汇总 | `GET /api/metrics/summary` |
+| Prometheus | `GET /metrics`（聚合，无 PII） |
+| UGC 审核页 | `GET /admin/ugc.html`（Bearer ADMIN_TOKEN） |
 | 管理统计 | `GET /api/admin/stats`（Bearer `ADMIN_TOKEN`） |
 | 日志 | `wrangler tail chan-temple-api` |
 | 静态构建 | `node deploy/scripts/build-static.mjs` |

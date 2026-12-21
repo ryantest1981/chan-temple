@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>连灯审核 · 禅意佛堂</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 24px 16px 48px;
+    font: 14px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #14100c; color: #e8dcc4;
+  }
+  h1 { margin: 0 0 4px; font-size: 18px; letter-spacing: .04em; }
+  .sub { color: #9d8f76; font-size: 12px; margin-bottom: 18px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  input, button {
+    font: inherit; border-radius: 8px; border: 1px solid #3a3126;
+    background: #1d1811; color: #e8dcc4; padding: 8px 10px;
+  }
+  input[type="password"] { min-width: 220px; }
+  button { cursor: pointer; }
+  button:hover:not(:disabled) { border-color: #7a6440; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.primary { background: #8a5a24; border-color: #a9711f; color: #fff4e0; }
+  button.danger { border-color: #6d2a24; color: #ffb3a7; }
+  .stat { color: #9d8f76; font-size: 12px; margin-bottom: 10px; }
+  table { width: 100%; border-collapse: collapse; background: #191410; border-radius: 10px; overflow: hidden; }
+  th, td { padding: 9px 10px; text-align: left; border-bottom: 1px solid #2a231a; vertical-align: top; }
+  th { font-weight: 600; color: #b8a684; font-size: 12px; white-space: nowrap; }
+  tr.hidden td { opacity: .55; }
+  td.wish { max-width: 360px; word-break: break-all; }
+  .tag { display: inline-block; padding: 1px 7px; border-radius: 999px; font-size: 11px; border: 1px solid #4a3d2b; }
+  .tag.bad { border-color: #7c3229; color: #ffb3a7; }
+  .tag.ok { border-color: #3f6b3b; color: #b7e0a9; }
+  .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .row-actions button { padding: 4px 9px; font-size: 12px; }
+  #log { margin-top: 14px; padding: 10px 12px; min-height: 42px; border-radius: 8px;
+    background: #100d09; border: 1px solid #2a231a; color: #b8a684; font-size: 12px; white-space: pre-wrap; }
+  #log.err { color: #ffb3a7; border-color: #6d2a24; }
+  .empty { padding: 18px; text-align: center; color: #8a7d66; }
+</style>
+</head>
+<body>
+<h1>连灯审核</h1>
+<div class="sub">运营后台 · 需要 ADMIN_TOKEN；所有操作写入 moderation.jsonl 留痕。</div>
+
+<div class="bar">
+  <input id="token" type="password" placeholder="ADMIN_TOKEN" autocomplete="off">
+  <input id="room" type="text" value="lobby" size="12" placeholder="roomId">
+  <button class="primary" id="btnLoad">加载</button>
+  <button id="btnClearToken" title="清除本机保存的令牌">清除令牌</button>
+</div>
+
+<div class="stat" id="stat">未加载</div>
+
+<table>
+  <thead>
+    <tr>
+      <th>ID</th><th>灯位</th><th>颜色</th><th>心愿</th><th>法号</th><th>举报</th><th>状态</th><th>操作</th>
+    </tr>
+  </thead>
+  <tbody id="rows">
+    <tr><td colspan="8" class="empty">输入令牌后点「加载」</td></tr>
+  </tbody>
+</table>
+
+<div id="log">就绪</div>
+
+<script>
+  var TOKEN_KEY = 'chan_admin_token_v1';
+  var $ = function (id) { return document.getElementById(id); };
+  var tokenEl = $('token'), roomEl = $('room'), rowsEl = $('rows'), logEl = $('log'), statEl = $('stat');
+
+  function apiBase() {
+    var cfg = window.__CHAN_CONFIG__ || {};
+    return cfg.API_BASE || '';
+  }
+  function log(text, isErr) {
+    logEl.textContent = new Date().toLocaleTimeString() + '  ' + text;
+    logEl.className = isErr ? 'err' : '';
+  }
+  function token() { return tokenEl.value.trim(); }
+
+  try {
+    var saved = sessionStorage.getItem(TOKEN_KEY);
+    if (saved) tokenEl.value = saved;
+  } catch (_) { }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function request(method, url, body) {
+    return fetch(apiBase() + url, {
+      method: method,
+      headers: {
+        'Authorization': 'Bearer ' + token(),
+        'Content-Type': 'application/json'
+      },
+      body: body ? JSON.stringify(body) : undefined,
+      cache: 'no-store'
+    }).then(function (res) {
+      return res.json().catch(function () { return {}; }).then(function (data) {
+        if (!res.ok) throw new Error((data && data.error) || ('HTTP ' + res.status));
+        return data;
+      });
+    });
+  }
+
+  function render(data) {
+    var items = (data && data.items) || [];
+    var tiles = data && data.tiles ? data.tiles : null;
+    statEl.textContent = '房间 ' + (data.roomId || roomEl.value) + ' · 连灯 ' + items.length +
+      ' 条' + (tiles ? ' · 瓦片 ' + tiles.count + '/' + tiles.goal : '');
+    if (!items.length) {
+      rowsEl.innerHTML = '<tr><td colspan="8" class="empty">该房间暂无连灯</td></tr>';
+      return;
+    }
+    rowsEl.innerHTML = items.map(function (it) {
+      return '<tr class="' + (it.hidden ? 'hidden' : '') + '">' +
+        '<td>' + it.id + '</td>' +
+        '<td>' + it.slot + '</td>' +
+        '<td>' + esc(it.color) + '</td>' +
+        '<td class="wish">' + esc(it.wish) + '</td>' +
+        '<td>' + esc(it.author) + '</td>' +
+        '<td>' + (it.reports || 0) + '</td>' +
+        '<td><span class="tag ' + (it.hidden ? 'bad' : 'ok') + '">' + (it.hidden ? '已隐藏' : '可见') + '</span></td>' +
+        '<td><div class="row-actions">' +
+          '<button data-act="hide" data-id="' + it.id + '"' + (it.hidden ? ' disabled' : '') + '>隐藏</button>' +
+          '<button data-act="restore" data-id="' + it.id + '"' + (it.hidden ? '' : ' disabled') + '>恢复</button>' +
+          '<button class="danger" data-act="delete" data-id="' + it.id + '">删除</button>' +
+        '</div></td>' +
+      '</tr>';
+    }).join('');
+  }
+
+  function load() {
+    if (!token()) { log('请输入 ADMIN_TOKEN', true); return; }
+    var room = roomEl.value.trim() || 'lobby';
+    $('btnLoad').disabled = true;
+    request('GET', '/api/admin/ugc?room=' + encodeURIComponent(room))
+      .then(function (data) {
+        try { sessionStorage.setItem(TOKEN_KEY, token()); } catch (_) { }
+        render(data);
+        log('已加载 ' + room + ' · ' + ((data.items || []).length) + ' 条');
+      })
+      .catch(function (e) { log('加载失败：' + e.message, true); })
+      .then(function () { $('btnLoad').disabled = false; });
+  }
+
+  function act(id, action) {
+    var reason = '';
+    if (action === 'delete') {
+      reason = window.prompt('删除原因（写入审核日志，可留空）', '') || '';
+    }
+    var room = roomEl.value.trim() || 'lobby';
+    request('POST', '/api/admin/ugc/' + id + '/' + action, { roomId: room, reason: reason })
+      .then(function (data) {
+        render(data.admin);
+        log('#' + id + ' ' + action + ' 成功');
+      })
+      .catch(function (e) { log('#' + id + ' ' + action + ' 失败：' + e.message, true); });
+  }
+
+  $('btnLoad').addEventListener('click', load);
+  roomEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') load(); });
+  tokenEl.addEventListener('keydown', function (e) { if (e.key === 'Enter') load(); });
+  $('btnClearToken').addEventListener('click', function () {
+    tokenEl.value = '';
+    try { sessionStorage.removeItem(TOKEN_KEY); } catch (_) { }
+    log('已清除本机令牌');
+  });
+  rowsEl.addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-act]');
+    if (!btn || btn.disabled) return;
+    act(btn.getAttribute('data-id'), btn.getAttribute('data-act'));
+  });
+</script>
+</body>
+</html>

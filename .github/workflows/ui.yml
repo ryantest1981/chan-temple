@@ -1,4 +1,4 @@
-﻿name: UI Regression
+name: UI Regression
 
 on:
   push:
@@ -148,3 +148,116 @@ jobs:
         shell: pwsh
         run: pwsh -NoProfile -File tests/ci-stop-server.ps1
 
+  ops:
+    # 后台/指标冒烟不依赖 WebGL，稳定阻断
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env:
+      PORT: '2664'
+      WORKER_PORT_BASE: '3580'
+      TEST_URL: 'http://127.0.0.1:2664/'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: |
+          npm ci
+          npm ci --prefix server
+      - name: UGC admin end-to-end
+        timeout-minutes: 6
+        run: node tests/admin-ugc-smoke.mjs
+      - name: Metrics + /metrics smoke
+        timeout-minutes: 6
+        run: node tests/metrics-smoke.mjs
+      - name: Rollback drill (local static)
+        timeout-minutes: 8
+        run: node tests/rollback-drill.mjs
+      - name: Upload ops results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ops-results
+          path: |
+            tests/results-admin-ugc.json
+            tests/results-metrics.json
+            tests/results-rollback.json
+          if-no-files-found: ignore
+
+  golden:
+    # 软件渲染下截图对比偶发波动，先告警；本地 strict
+    continue-on-error: true
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      PORT: '2665'
+      WORKER_PORT_BASE: '3600'
+      TEST_URL: 'http://127.0.0.1:2665/'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: browser-actions/setup-chrome@v1
+        with: { chrome-version: stable }
+        id: chrome
+      - run: |
+          npm ci
+          npm ci --prefix server
+      - name: Start gateway
+        shell: pwsh
+        run: pwsh -NoProfile -File tests/ci-start-server.ps1
+      - name: Golden check
+        timeout-minutes: 18
+        env: { CHROME_PATH: '${{ steps.chrome.outputs.chrome-path }}' }
+        run: node tests/golden-check.mjs
+      - name: Upload golden results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-results
+          path: |
+            tests/results-golden.json
+            tests/golden-actual
+          if-no-files-found: ignore
+      - name: Stop gateway
+        if: always()
+        shell: pwsh
+        run: pwsh -NoProfile -File tests/ci-stop-server.ps1
+
+  a11y:
+    # axe 只依赖 DOM/样式，注入后结果稳定
+    runs-on: windows-latest
+    timeout-minutes: 18
+    env:
+      PORT: '2666'
+      WORKER_PORT_BASE: '3620'
+      TEST_URL: 'http://127.0.0.1:2666/'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - uses: browser-actions/setup-chrome@v1
+        with: { chrome-version: stable }
+        id: chrome
+      - run: |
+          npm ci
+          npm ci --prefix server
+      - name: Start gateway
+        shell: pwsh
+        run: pwsh -NoProfile -File tests/ci-start-server.ps1
+      - name: A11y audit
+        timeout-minutes: 10
+        env: { CHROME_PATH: '${{ steps.chrome.outputs.chrome-path }}' }
+        run: node tests/a11y-audit.mjs
+      - name: Upload a11y results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: a11y-results
+          path: |
+            tests/results-a11y.json
+            docs/A11Y-REPORT.md
+          if-no-files-found: ignore
+      - name: Stop gateway
+        if: always()
+        shell: pwsh
+        run: pwsh -NoProfile -File tests/ci-stop-server.ps1

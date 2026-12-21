@@ -676,5 +676,6 @@
  "legal.resetOk": "Anonymous ID reset",
  "legal.clearOk": "Local data cleared",
  "legal.assets.title": "Assets & Licenses",
- "legal.assets.body": "Procedural geometry, textures and synthesized audio are original to this project; Three.js / Colyseus / Socket.io are used under MIT; no film, game, museum scan, or unauthorized font/music assets are used."
+ "legal.assets.body": "Procedural geometry, textures and synthesized audio are original to this project; Three.js / Colyseus / Socket.io are used under MIT; no film, game, museum scan, or unauthorized font/music assets are used.",
+ "legal.meta": "Version 1.0 · Effective 2026-12-20"
 }

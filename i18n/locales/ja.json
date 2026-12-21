@@ -676,5 +676,6 @@
  "legal.resetOk": "匿名 ID をリセットしました",
  "legal.clearOk": "ローカルデータを消去しました",
  "legal.assets.title": "素材とライセンス",
- "legal.assets.body": "プロシージャル形状・テクスチャ・合成音は本プロジェクトのオリジナルです。Three.js / Colyseus / Socket.io は MIT ライセンスで使用しています。映画・ゲーム・博物館スキャン・未許諾のフォント/音楽は使用していません。"
+ "legal.assets.body": "プロシージャル形状・テクスチャ・合成音は本プロジェクトのオリジナルです。Three.js / Colyseus / Socket.io は MIT ライセンスで使用しています。映画・ゲーム・博物館スキャン・未許諾のフォント/音楽は使用していません。",
+ "legal.meta": "版 v1.0・発効日 2026-12-20"
 }

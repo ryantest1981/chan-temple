@@ -345,7 +345,8 @@
       "en": "Already in the hall",
       "ja": "すでに本堂にいます",
       "ko": "이미 법당에 있습니다"
-    },    "area.btn": {
+    },
+    "area.btn": {
       "zh": "场景",
       "en": "Area",
       "ja": "場所",
@@ -4088,7 +4089,12 @@
       "en": "Procedural geometry, textures and synthesized audio are original to this project; Three.js / Colyseus / Socket.io are used under MIT; no film, game, museum scan, or unauthorized font/music assets are used.",
       "ja": "プロシージャル形状・テクスチャ・合成音は本プロジェクトのオリジナルです。Three.js / Colyseus / Socket.io は MIT ライセンスで使用しています。映画・ゲーム・博物館スキャン・未許諾のフォント/音楽は使用していません。",
       "ko": "절차적 지오메트리, 텍스처, 합성 음향은 본 프로젝트의 창작물입니다. Three.js / Colyseus / Socket.io는 MIT 라이선스로 사용합니다. 영화·게임·박물관 스캔·미허가 폰트/음악은 사용하지 않았습니다."
+    },
+    "legal.meta": {
+      "zh": "版本 v1.0 · 生效日期 2026-12-20",
+      "en": "Version 1.0 · Effective 2026-12-20",
+      "ja": "版 v1.0・発効日 2026-12-20",
+      "ko": "버전 v1.0 · 시행일 2026-12-20"
     }
   }
 }
-

@@ -1,0 +1,13 @@
+{
+  "generatedAt": "2026-12-20T01:28:41.938Z",
+  "areas": {
+    "pagoda": {
+      "info": {
+        "calls": 91,
+        "triangles": 9242,
+        "geometries": 204,
+        "textures": 7
+      }
+    }
+  }
+}

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>运行看板 · 禅意佛堂</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px 18px 40px; font: 14px/1.6 -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #14100c; color: #e8dcc4; }
+  h1 { margin: 0 0 4px; font-size: 18px; }
+  .sub { color: #9d8f76; font-size: 12px; margin-bottom: 18px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 16px; }
+  button { font: inherit; border-radius: 8px; border: 1px solid #3a3126; background: #1d1811; color: #e8dcc4; padding: 7px 12px; cursor: pointer; }
+  button:hover { border-color: #7a6440; }
+  .state { font-size: 12px; color: #9d8f76; }
+  .state.bad { color: #ffb3a7; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .card { background: #191410; border: 1px solid #2a231a; border-radius: 12px; padding: 12px 14px; }
+  .card .k { font-size: 11px; color: #9d8f76; letter-spacing: .06em; }
+  .card .v { font-size: 26px; font-weight: 600; color: #ffe3a8; font-variant-numeric: tabular-nums; }
+  .card .h { font-size: 11px; color: #8a7d66; }
+  .card.bad .v { color: #ffb3a7; }
+  h2 { font-size: 14px; margin: 20px 0 8px; color: #c9ad82; }
+  table { width: 100%; border-collapse: collapse; background: #191410; border-radius: 10px; overflow: hidden; }
+  th, td { padding: 8px 10px; text-align: left; border-bottom: 1px solid #2a231a; font-size: 12px; }
+  th { color: #b8a684; }
+  .empty { text-align: center; color: #8a7d66; padding: 16px; }
+  code { color: #d8c49b; }
+</style>
+</head>
+<body>
+<h1>运行看板</h1>
+<div class="sub">数据来源：/health · /api/capacity · /api/metrics/summary · /metrics（每 10s 自动刷新）</div>
+
+<div class="bar">
+  <button id="btnRefresh">立即刷新</button>
+  <span id="state" class="state">加载中…</span>
+</div>
+
+<div class="grid" id="cards"></div>
+
+<h2>实例</h2>
+<table>
+  <thead><tr><th>ID</th><th>端口</th><th>房间</th><th>在线</th><th>RTT</th></tr></thead>
+  <tbody id="instRows"><tr><td colspan="5" class="empty">—</td></tr></tbody>
+</table>
+
+<h2>Top 错误</h2>
+<table>
+  <thead><tr><th>错误</th><th>出现次数</th></tr></thead>
+  <tbody id="errRows"><tr><td colspan="2" class="empty">—</td></tr></tbody>
+</table>
+
+<script>
+  var $ = function (id) { return document.getElementById(id); };
+  var API = (window.__CHAN_CONFIG__ && window.__CHAN_CONFIG__.API_BASE) || '';
+  var timer = null;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function get(url) {
+    return fetch(API + url, { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error(url + ' HTTP ' + r.status);
+      return r.json();
+    });
+  }
+  function card(k, v, h, bad) {
+    return '<div class="card' + (bad ? ' bad' : '') + '"><div class="k">' + esc(k) + '</div>' +
+      '<div class="v">' + esc(v) + '</div><div class="h">' + esc(h || '') + '</div></div>';
+  }
+  function refresh() {
+    var t0 = performance.now();
+    Promise.all([get('/health'), get('/api/capacity'), get('/api/metrics/summary')])
+      .then(function (arr) {
+        var health = arr[0], cap = arr[1], m = arr[2];
+        var ms = Math.round(performance.now() - t0);
+        $('state').className = 'state';
+        $('state').textContent = '正常 · ' + ms + 'ms · ' + new Date().toLocaleTimeString();
+
+        var crashPct = (m.crashRate * 100).toFixed(1) + '%';
+        var cards = [
+          card('在线', cap.online + ' / ' + cap.limit, '满员：' + (cap.full ? '是' : '否')),
+          card('房间', cap.rooms + ' / ' + cap.maxRooms, '实例 ' + cap.instances),
+          card('排队', cap.queued, '预计 ' + Math.round(cap.eta || 0) + 's'),
+          card('崩溃率', crashPct, '会话 ' + m.sessions, m.crashRate > 0.01),
+          card('FPS P50', m.fpsP50, 'P95 ' + m.fpsP95 + ' · 均值 ' + m.fpsAvg, m.fpsP50 > 0 && m.fpsP50 < 25),
+          card('加载 P95', m.loadP95 + ' ms', 'P50 ' + m.loadP50 + ' ms', m.loadP95 > 3000),
+          card('手机会话', m.byDevice.mobile || 0, '平板 ' + (m.byDevice.tablet || 0) + ' · 桌面 ' + (m.byDevice.desktop || 0))
+        ];
+        $('cards').innerHTML = cards.join('');
+
+        $('instRows').innerHTML = (health.instances || []).map(function (w) {
+          return '<tr><td>' + esc(w.id) + '</td><td>' + esc(w.port) + '</td><td>' + esc(w.rooms) +
+            '</td><td>' + esc(w.online) + '</td><td>' + esc(w.rtt) + 'ms</td></tr>';
+        }).join('') || '<tr><td colspan="5" class="empty">暂无实例</td></tr>';
+
+        var errs = m.topErrors || [];
+        $('errRows').innerHTML = errs.map(function (e) {
+          return '<tr><td><code>' + esc(e.msg) + '</code></td><td>' + esc(e.count) + '</td></tr>';
+        }).join('') || '<tr><td colspan="2" class="empty">无上报错误</td></tr>';
+      })
+      .catch(function (e) {
+        $('state').className = 'state bad';
+        $('state').textContent = '异常：' + e.message;
+      });
+  }
+  $('btnRefresh').addEventListener('click', refresh);
+  refresh();
+  timer = setInterval(refresh, 10000);
+  window.addEventListener('beforeunload', function () { clearInterval(timer); });
+</script>
+</body>
+</html>

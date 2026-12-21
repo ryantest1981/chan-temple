@@ -4,7 +4,7 @@
 > 自动完成：校验（四语言齐全 / {占位符} 一致）→ 注入 `buddhist-hall.html` → 重新生成本文档与 `i18n/locales/*.json`。
 >
 > - 支持语言：zh / en / ja / ko（缺省回退：zh）
-> - 当前版本：v1 · 共 678 条
+> - 当前版本：v1 · 共 679 条
 > - 静态文案：HTML 元素加 `data-i18n="key"`（另有 `data-i18n-aria` / `data-i18n-ph` / `data-i18n-title` / `data-i18n-wish`）
 > - 动态文案：JS 里 `t('key', { 变量 })`，文案中用 `{变量}` 占位
 >
@@ -63,7 +63,7 @@
 - map（13）
 - tea（19）
 - season（3）
-- legal（19）
+- legal（20）
 
 
 ## app
@@ -998,3 +998,4 @@
 | `legal.clearOk` | 本地数据已清除 | Local data cleared | ローカルデータを消去しました | 로컬 데이터가 삭제되었습니다 |
 | `legal.assets.title` | 素材与许可 | Assets & Licenses | 素材とライセンス | 소재 및 라이선스 |
 | `legal.assets.body` | 程序化几何、贴图与合成音效为本项目原创；Three.js / Colyseus / Socket.io 按 MIT 许可使用；未使用影视、游戏、博物馆扫描或未授权字体/音乐。 | Procedural geometry, textures and synthesized audio are original to this project; Three.js / Colyseus / Socket.io are used under MIT; no film, game, museum scan, or unauthorized font/music assets are used. | プロシージャル形状・テクスチャ・合成音は本プロジェクトのオリジナルです。Three.js / Colyseus / Socket.io は MIT ライセンスで使用しています。映画・ゲーム・博物館スキャン・未許諾のフォント/音楽は使用していません。 | 절차적 지오메트리, 텍스처, 합성 음향은 본 프로젝트의 창작물입니다. Three.js / Colyseus / Socket.io는 MIT 라이선스로 사용합니다. 영화·게임·박물관 스캔·미허가 폰트/음악은 사용하지 않았습니다. |
+| `legal.meta` | 版本 v1.0 · 生效日期 2026-12-20 | Version 1.0 · Effective 2026-12-20 | 版 v1.0・発効日 2026-12-20 | 버전 v1.0 · 시행일 2026-12-20 |
