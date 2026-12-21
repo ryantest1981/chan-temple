@@ -8,8 +8,8 @@
  */
 import { json, num, safeText, clampInt } from './util.js';
 
-const ACTS = new Set(['idle', 'walk', 'bow', 'sit', 'knock', 'clasp', 'incense', 'beads', 'chant', 'bell', 'sutra', 'tea']);
-const ACT_CODE = { idle: 0, walk: 1, bow: 2, sit: 3, knock: 4, clasp: 5, incense: 6, beads: 7, chant: 8, bell: 9, sutra: 10, tea: 11 };
+const ACTS = new Set(['idle', 'walk', 'bow', 'sit', 'knock', 'clasp', 'incense', 'beads', 'chant', 'bell', 'sutra', 'tea', 'circle']);
+const ACT_CODE = { idle: 0, walk: 1, bow: 2, sit: 3, knock: 4, clasp: 5, incense: 6, beads: 7, chant: 8, bell: 9, sutra: 10, tea: 11, circle: 12 };
 const AREA_IDS = ['hall', 'zen', 'court', 'out', 'pagoda'];
 const AREA_BOUNDS = {
   hall: { x0: -8.1, x1: 8.1, z0: -7.4, z1: 7.4 },
@@ -209,6 +209,13 @@ export class RoomDO {
     if (act !== p.act) {
       p.act = act;
       p.actAt = now;
+      if (act === 'knock' || act === 'bell') {
+        for (const q of this.players.values()) {
+          if (q.id === p.id || q.area !== p.area) continue;
+          if (Math.hypot(q.x - p.x, q.z - p.z) > 6.5) continue;
+          this.send(q, 'peer:act', { id: p.id, act });
+        }
+      }
       if (act === 'clasp') { p.actHold = 'clasp'; p.actUntil = now + 1300; }
       else if (act === 'incense') { p.actHold = 'incense'; p.actUntil = now + 1600; }
       else if (act === 'knock') { p.actHold = 'knock'; p.actUntil = now + 520; }

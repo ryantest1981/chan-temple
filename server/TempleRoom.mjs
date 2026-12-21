@@ -10,8 +10,8 @@ import { Schema, defineTypes } from '@colyseus/schema';
 const { Room } = colyseusPkg;
 
 export const MAX_PLAYERS = 100;
-const ACTS = ['idle', 'walk', 'bow', 'sit', 'knock', 'clasp', 'incense', 'beads', 'chant', 'bell', 'sutra', 'tea'];
-const ACT_CODE = { idle: 0, walk: 1, bow: 2, sit: 3, knock: 4, clasp: 5, incense: 6, beads: 7, chant: 8, bell: 9, sutra: 10, tea: 11 };
+const ACTS = ['idle', 'walk', 'bow', 'sit', 'knock', 'clasp', 'incense', 'beads', 'chant', 'bell', 'sutra', 'tea', 'circle'];
+const ACT_CODE = { idle: 0, walk: 1, bow: 2, sit: 3, knock: 4, clasp: 5, incense: 6, beads: 7, chant: 8, bell: 9, sutra: 10, tea: 11, circle: 12 };
 const AREA_IDS = ['hall', 'zen', 'court', 'out', 'pagoda'];
 const AREA_CODE = { hall: 0, zen: 1, court: 2, out: 3, pagoda: 4 };
 // 场景放大后的兴趣半径（米）：与客户端 AREA_SCALE 对应
@@ -158,6 +158,14 @@ export class TempleRoom extends Room {
     if (act !== p.act) {
       p.act = act;
       p.actAt = now;
+      if (act === 'knock' || act === 'bell') {
+        for (const q of this.players.values()) {
+          if (q.id === p.id || q.area !== p.area) continue;
+          if (Math.hypot(q.x - p.x, q.z - p.z) > 6.5) continue;
+          const qc = this.clients.find((c) => c.sessionId === q.id);
+          if (qc) qc.send('peer:act', { id: p.id, act });
+        }
+      }
       if (act === 'clasp') { p.actHold = 'clasp'; p.actUntil = now + 1300; }
       else if (act === 'incense') { p.actHold = 'incense'; p.actUntil = now + 1600; }
       else if (act === 'knock') { p.actHold = 'knock'; p.actUntil = now + 520; }

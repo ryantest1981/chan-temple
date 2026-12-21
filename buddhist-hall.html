@@ -6252,7 +6252,8 @@ function init() {
     knockNoise = buf;
     return buf;
   }
-  function playKnock() { // 木鱼：低频共鸣 + 木质噪声
+  function playKnock(scale) { // 木鱼：低频共鸣 + 木质噪声（scale<1 用于远端近场）
+    const vol = (scale == null ? 1 : scale);
     const ac = ensureAudio(); if (!ac || !masterGain) return;
     const t0 = ac.currentTime;
     const osc = ac.createOscillator(); osc.type = 'triangle';
@@ -6260,14 +6261,14 @@ function init() {
     osc.frequency.exponentialRampToValueAtTime(230, t0 + .1);
     const g1 = ac.createGain();
     g1.gain.setValueAtTime(.0001, t0);
-    g1.gain.exponentialRampToValueAtTime(.55, t0 + .008);
+    g1.gain.exponentialRampToValueAtTime(.55 * vol, t0 + .008);
     g1.gain.exponentialRampToValueAtTime(.0001, t0 + .22);
     osc.connect(g1).connect(masterGain);
     osc.start(t0); osc.stop(t0 + .24);
 
     const src = ac.createBufferSource(); src.buffer = getKnockNoise(ac);
     const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1500; bp.Q.value = 1.1;
-    const g2 = ac.createGain(); g2.gain.value = .4;
+    const g2 = ac.createGain(); g2.gain.value = .4 * vol;
     src.connect(bp).connect(g2).connect(masterGain);
     src.start(t0);
   }
@@ -7182,11 +7183,13 @@ function init() {
     root.traverse((o) => { o.castShadow = false; o.receiveShadow = false; });
     const r = {
       id: meta.id, root, torso, lower, armL, armR, elbowL, elbowR, head,
+      meshes: [], shadowOn: false,
       legLp, legRp, kneeLr, kneeRr, seated, lap, incense, mala, cup, tag, robe, collar,
       tx: null, tz: null, tyaw: 0,
       tact: 'idle', ptact: 'idle', tactAt: performance.now(), tmoving: 0,
       sitT: 0, phase: Math.random() * 6.28, blend: 0, lastSeen: performance.now(), hidden: false
     };
+    root.traverse((o) => { if (o.isMesh) r.meshes.push(o); });
     remoteGroup.add(root);
     remotes.set(meta.id, r); syncPeerCount();
     return r;
@@ -7213,8 +7216,21 @@ function init() {
     if (nr.tx !== null) nr.root.position.set(old.root.position.x, 0, old.root.position.z);
   }
 
+  /* —— 远端动作音效（近场轻响，不打断本机仪式） —— */
+  const remoteSfxAt = new Map();
+  function remoteActSound(id, act, dist) {
+    if (dist > 6.5) return;
+    if (act !== 'knock' && act !== 'bell') return;
+    const now = performance.now();
+    if (now - (remoteSfxAt.get(id + act) || 0) < 200) return;
+    remoteSfxAt.set(id + act, now);
+    const g = clamp(1 - dist / 7, .05, .8) * .55;
+    if (act === 'knock') playKnock(g);
+    else playBell(g * 1.3);
+  }
+
   /* —— 快照应用与远端动画 —— */
-  const ACT_NAMES = ['idle', 'walk', 'bow', 'sit', 'knock', 'clasp', 'incense', 'beads', 'chant', 'bell', 'sutra', 'tea'];
+  const ACT_NAMES = ['idle', 'walk', 'bow', 'sit', 'knock', 'clasp', 'incense', 'beads', 'chant', 'bell', 'sutra', 'tea', 'circle'];
   function onSnap(snap) {
     if (!snap || !Array.isArray(snap.p)) return;
     const now = performance.now();
@@ -7229,7 +7245,11 @@ function init() {
       }
       r.tx = e[1]; r.tz = e[2]; r.tyaw = e[3];
       if (r.firstSnap !== true) { r.firstSnap = true; r.root.position.set(e[1], 0, e[2]); }
-      r.tact = ACT_NAMES[e[4]] || 'idle';
+      const nextAct = ACT_NAMES[e[4]] || 'idle';
+      if (nextAct !== r.tact) {
+        remoteActSound(id, nextAct, Math.hypot(e[1] - playerPos.x, e[2] - playerPos.z));
+      }
+      r.tact = nextAct;
       if (r.tact !== r.ptact) {
         r.ptact = r.tact;
         r.tactAt = now - (Number(e[7]) || 0); // 相位对齐：动作进度随快照下发
@@ -7281,8 +7301,8 @@ function init() {
     const clasp = r.tact === 'clasp' || r.tact === 'beads' || r.tact === 'chant' ? 1 : 0;
     const inc = r.tact === 'incense' ? Math.max(.25, 1 - actT / 1.6) : 0;
     const knock = r.tact === 'knock' ? Math.abs(Math.sin(actT * 9)) : 0;
-    const swing = r.tact === 'walk' ? Math.sin(r.phase) * .55 : 0;
-    const bob = r.tact === 'walk' ? Math.abs(Math.sin(r.phase)) * .035 : Math.sin(t * 1.6 + r.phase) * .012;
+    const swing = (r.tact === 'walk' || r.tact === 'circle') ? Math.sin(r.phase) * .55 : 0;
+    const bob = (r.tact === 'walk' || r.tact === 'circle') ? Math.abs(Math.sin(r.phase)) * .035 : Math.sin(t * 1.6 + r.phase) * .012;
 
     const baseY = .92 - .64 * sit - .58 * kneel;
     r.lower.position.y = baseY;
@@ -7330,6 +7350,13 @@ function init() {
     }
     r.cup.visible = teaAct;
     r.blend = damp(r.blend, clasp, 9, dt);
+    if (!LOW_DETAIL) {
+      const wantShadow = dist < 9;
+      if (r.shadowOn !== wantShadow) {
+        r.shadowOn = wantShadow;
+        for (const m of r.meshes) m.castShadow = wantShadow;
+      }
+    }
     r.tag.visible = !(LOW_DETAIL && dist > 12); // 手机远距离隐藏名签
   }
 
@@ -7951,6 +7978,14 @@ function init() {
         for (const q of list) if (q.id !== MP.myId) peerMeta.set(q.id, { id: q.id, name: q.name, look: q.look });
       });
       room.onMessage('snap', onSnap);
+      room.onMessage('peer:act', (m) => {
+        if (!m || !m.id || m.id === MP.myId) return;
+        const r = remotes.get(m.id);
+        if (r) {
+          remoteActSound(m.id, m.act, Math.hypot(r.root.position.x - playerPos.x, r.root.position.z - playerPos.z));
+          if (r.tact !== m.act) { r.tact = m.act; r.ptact = m.act; r.tactAt = performance.now(); }
+        }
+      });
       room.onMessage('peer:add', (m) => { peerMeta.set(m.id, { id: m.id, name: m.name, look: m.look }); });
       room.onMessage('peer:remove', (m) => {
         peerMeta.delete(m.id);
@@ -9767,6 +9802,7 @@ function init() {
     if (mpBeadT > 0) return 'beads';
     if (chantOn) return 'chant';
     if (bellAnimT > 0) return 'bell';
+    if (pagodaWalk.active) return 'circle';
     if (sutraOpen) return 'sutra';
     if (teaCup || teaBrewTimer) return 'tea';
     if (vel.lengthSq() > 4e-4) return 'walk';
@@ -10783,7 +10819,8 @@ function init() {
       }
     }
   }
-  function playBell() {
+  function playBell(scale) {
+    const vol = (scale == null ? 1 : scale);
     const ac = ensureAudio();
     if (!ac || !masterGain) return;
     const t0 = ac.currentTime;
@@ -10793,7 +10830,7 @@ function init() {
       o.type = 'sine';
       o.frequency.value = f;
       g.gain.setValueAtTime(.0001, t0);
-      g.gain.exponentialRampToValueAtTime(.22 / (i + 1), t0 + .01);
+      g.gain.exponentialRampToValueAtTime((.22 / (i + 1)) * vol, t0 + .01);
       g.gain.exponentialRampToValueAtTime(.0001, t0 + 4.5);
       o.connect(g).connect(masterGain);
       o.start(t0);
